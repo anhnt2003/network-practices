@@ -1,0 +1,171 @@
+{
+ "_": "Người đọc: dev dùng Docker hằng ngày, đã học bài 01, 03, 04. Kiến trúc của cảnh container sau bước 4. Vùng nền soft = bên trong máy host (một network namespace của chính nó). Hai hộp l4 = hai namespace (container). Đường veth nét đậm màu node, không đầu mũi tên (là sợi cáp, không phải luồng). eth0 và br0 không nối bằng cáp: kernel chuyển gói giữa chúng (ip_forward), vẽ nét đứt. Hai luật iptables trong khung code ở dưới, cùng màu hot với chữ 'cửa vào/cửa ra'. Nhãn muted bên cạnh mỗi mảnh = tên Docker gọi nó.",
+ "strategy": "architecture",
+ "source": "../README.md",
+ "caption": "Bên trong host 10.60.0.10: bridge br0 172.18.0.1 (vai docker0) nối bằng hai cặp veth tới hai namespace ctr1 172.18.0.2 (web :80) và ctr2 172.18.0.3 (database :3306); kernel chuyển gói giữa eth0 và br0 nhờ ip_forward; hai luật iptables là cửa ra (MASQUERADE) và cửa vào (DNAT 8080 → 172.18.0.2:80).",
+ "elements": [
+  {
+   "t": "text",
+   "x": 0,
+   "y": 0,
+   "text": "Những gì Docker dựng cho mỗi container, làm lại bằng tay trong máy host",
+   "size": 17
+  },
+  {
+   "t": "box",
+   "ghost": true,
+   "x": 168,
+   "y": 40,
+   "w": 572,
+   "h": 470,
+   "fill": "soft"
+  },
+  {
+   "t": "text",
+   "x": 184,
+   "y": 50,
+   "text": "host 10.60.0.10 · máy chạy Docker",
+   "size": 16
+  },
+  {
+   "t": "box",
+   "id": "xom",
+   "x": 0,
+   "y": 196,
+   "w": 120,
+   "h": 72,
+   "text": "hang-xom\n10.60.0.20",
+   "size": 16
+  },
+  {
+   "t": "box",
+   "id": "eth0",
+   "x": 192,
+   "y": 196,
+   "w": 116,
+   "h": 72,
+   "text": "eth0\n10.60.0.10",
+   "size": 16
+  },
+  {
+   "t": "arrow",
+   "from": "xom",
+   "to": "eth0",
+   "head": "none",
+   "weight": 3,
+   "text": "LAN",
+   "size": 15
+  },
+  {
+   "t": "box",
+   "id": "br0",
+   "x": 404,
+   "y": 196,
+   "w": 124,
+   "h": 72,
+   "text": "br0\n172.18.0.1",
+   "size": 16,
+   "color": "node",
+   "textColor": "ink"
+  },
+  {
+   "t": "text",
+   "x": 466,
+   "y": 276,
+   "text": "= docker0\n(switch ảo)",
+   "size": 15,
+   "color": "muted",
+   "align": "center"
+  },
+  {
+   "t": "arrow",
+   "from": "eth0",
+   "to": "br0",
+   "dashed": true,
+   "both": true,
+   "color": "muted",
+   "weight": 1,
+   "text": "ip_forward",
+   "size": 15,
+   "labelDy": -16
+  },
+  {
+   "t": "box",
+   "id": "c1",
+   "x": 588,
+   "y": 88,
+   "w": 138,
+   "h": 92,
+   "text": "ctr1\neth0 172.18.0.2\nweb :80",
+   "size": 15,
+   "color": "l4",
+   "fill": "l4"
+  },
+  {
+   "t": "box",
+   "id": "c2",
+   "x": 588,
+   "y": 284,
+   "w": 138,
+   "h": 92,
+   "text": "ctr2\neth0 172.18.0.3\ndatabase :3306",
+   "size": 15,
+   "color": "l4",
+   "fill": "l4"
+  },
+  {
+   "t": "text",
+   "x": 657,
+   "y": 186,
+   "text": "namespace\n= container",
+   "size": 15,
+   "color": "muted",
+   "align": "center"
+  },
+  {
+   "t": "arrow",
+   "from": "br0",
+   "to": "c1",
+   "fromSide": "right",
+   "toSide": "left",
+   "head": "none",
+   "weight": 3,
+   "color": "node",
+   "text": "veth",
+   "size": 15
+  },
+  {
+   "t": "arrow",
+   "from": "br0",
+   "to": "c2",
+   "fromSide": "right",
+   "toSide": "left",
+   "head": "none",
+   "weight": 3,
+   "color": "node",
+   "text": "veth",
+   "size": 15
+  },
+  {
+   "t": "code",
+   "id": "ipt",
+   "x": 192,
+   "y": 396,
+   "size": 14,
+   "color": "hot",
+   "title": "iptables trên host",
+   "text": "cửa ra:  -s 172.18.0.0/24 ! -o br0 -j MASQUERADE\ncửa vào: --dport 8080 -j DNAT --to 172.18.0.2:80"
+  },
+  {
+   "t": "arrow",
+   "from": "ipt",
+   "to": "eth0",
+   "fromSide": "top",
+   "toSide": "bottom",
+   "fromAt": 0.15,
+   "dashed": true,
+   "color": "muted",
+   "weight": 1
+  }
+ ]
+}

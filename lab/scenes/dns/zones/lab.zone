@@ -1,0 +1,9 @@
+; Vùng TLD "lab." (giống .com, .vn). Chỉ biết ai giữ từng domain bên dưới.
+$TTL 86400
+lab.                    IN SOA  ns1.nic.lab. hostmaster.nic.lab. 1 1800 900 604800 3600
+lab.                    IN NS   ns1.nic.lab.
+ns1.nic.lab.            IN A    10.50.0.3
+ns1.root-servers.lab.   IN A    10.50.0.2
+; delegation: shop.lab. do chủ shop tự giữ
+shop.lab.               IN NS   ns1.shop.lab.
+ns1.shop.lab.           IN A    10.50.0.4      ; glue

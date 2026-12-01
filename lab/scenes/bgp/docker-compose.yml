@@ -1,0 +1,79 @@
+# Cảnh "BGP + anycast DNS": tái hiện cơ chế của sự cố Facebook 4/10/2021.
+#
+#                         ┌── peer1 ── edge1 ── bb1 ──┐
+#   client ── lan ── isp ─┤   (AS 64510)              ├── dc (web 192.0.2.80)
+#   (AS 64500, resolver)  └── peer2 ── edge2 ── bb2 ──┘
+#
+# edge1 và edge2 cùng chạy DNS của shop ở CÙNG một IP 198.51.100.53 (anycast)
+# và quảng bá 198.51.100.0/24 + 192.0.2.0/24 qua BGP, CHỈ KHI còn thấy được dc.
+# Dùng: ./netlab scene bgp up | sh <máy> | break <...> | down
+
+name: scene-bgp
+
+x-node: &node
+  image: netlab/node:2
+  build: ../..                     # cùng image với lab chính (lab/Dockerfile)
+  init: true
+  cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+  volumes:
+    - ./nodes:/lab/nodes:ro
+    - ../../bin:/lab/bin:ro
+  environment:
+    PATH: /lab/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  restart: unless-stopped
+  sysctls:
+    net.ipv4.ip_forward: "1"
+
+services:
+  client:
+    <<: *node
+    hostname: client
+    command: ["bash", "/lab/nodes/client.sh"]
+    networks:
+      lan: { ipv4_address: 10.30.1.10 }
+
+  isp:
+    <<: *node
+    hostname: isp
+    command: ["bash", "/lab/nodes/isp.sh"]
+    networks:
+      lan:   { ipv4_address: 10.30.1.1 }
+      peer1: { ipv4_address: 10.255.1.1 }
+      peer2: { ipv4_address: 10.255.2.1 }
+
+  edge1:
+    <<: *node
+    hostname: edge1
+    command: ["bash", "/lab/nodes/edge.sh"]
+    environment: { EDGE: "1" }
+    networks:
+      peer1: { ipv4_address: 10.255.1.2 }
+      bb1:   { ipv4_address: 10.40.1.2 }
+
+  edge2:
+    <<: *node
+    hostname: edge2
+    command: ["bash", "/lab/nodes/edge.sh"]
+    environment: { EDGE: "2" }
+    networks:
+      peer2: { ipv4_address: 10.255.2.2 }
+      bb2:   { ipv4_address: 10.40.2.2 }
+
+  dc:
+    <<: *node
+    hostname: dc
+    command: ["bash", "/lab/nodes/dc.sh"]
+    sysctls:
+      net.ipv4.ip_forward: "1"
+      # route qua một card đã rút dây thì bỏ qua, để đường dự phòng qua edge2 được dùng
+      net.ipv4.conf.all.ignore_routes_with_linkdown: "1"
+    networks:
+      bb1: { ipv4_address: 10.40.1.1 }
+      bb2: { ipv4_address: 10.40.2.1 }
+
+networks:
+  lan:   { ipam: { config: [{ subnet: 10.30.1.0/24, gateway: 10.30.1.254 }] } }
+  peer1: { ipam: { config: [{ subnet: 10.255.1.0/29, gateway: 10.255.1.6 }] } }
+  peer2: { ipam: { config: [{ subnet: 10.255.2.0/29, gateway: 10.255.2.6 }] } }
+  bb1:   { ipam: { config: [{ subnet: 10.40.1.0/24, gateway: 10.40.1.254 }] } }
+  bb2:   { ipam: { config: [{ subnet: 10.40.2.0/24, gateway: 10.40.2.254 }] } }

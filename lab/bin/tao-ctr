@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# tao-ctr <tên> <ip>: tạo một "container" mới cắm vào br0, đúng các lệnh bạn đã gõ tay ở bước 2.
+# Ví dụ: tao-ctr ctr2 172.18.0.3
+set -e
+name=${1:?Dùng: tao-ctr <tên> <ip>   (ví dụ: tao-ctr ctr2 172.18.0.3)}
+ip=${2:?Dùng: tao-ctr <tên> <ip>   (ví dụ: tao-ctr ctr2 172.18.0.3)}
+[ -e /sys/class/net/br0 ] || { echo "Chưa có br0. Làm bước 2 trước (ip link add br0 type bridge ...)."; exit 1; }
+run() { echo "+ $*"; "$@"; }
+run ip netns add "$name"
+run ip link add "veth-$name" type veth peer name eth0 netns "$name"
+run ip link set "veth-$name" master br0 up
+run ip -n "$name" addr add "$ip/24" dev eth0
+run ip -n "$name" link set eth0 up
+run ip -n "$name" link set lo up
+run ip -n "$name" route add default via 172.18.0.1

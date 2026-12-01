@@ -1,0 +1,391 @@
+{
+ "_": "Timeline hai làn trên một trục: 1 giây = 2.2 đơn vị, t = 0 là lúc resolver lưu bản ghi A (TTL 60). Xoá ở nguồn lúc t = 11 (suy ra: 60 - 49, resolver còn 49), NXDOMAIN được cache lúc t = 60 (giả định có người hỏi ngay khi hết TTL), khôi phục lúc t = 72 (suy ra: SOA đếm còn 108 = 120 - 12), negative cache hết lúc t = 180. Mũi tên giữa hai làn = những lần duy nhất resolver hỏi nguồn. warn = cache dương che sự cố, err = trả lỗi, node = đúng.",
+ "strategy": "incident",
+ "source": "../README.md",
+ "caption": "Trên một trục thời gian: bản ghi api.shop.lab bị xoá ở nguồn nhưng resolver vẫn trả IP cũ tới khi cache dương (TTL 60) hết; sau đó NXDOMAIN được cache 120 giây (negative TTL từ SOA); bản ghi được khôi phục ở nguồn nhưng client vẫn lỗi cho tới khi negative cache hết, trừ khi flush.",
+ "elements": [
+  {
+   "t": "text",
+   "x": 0,
+   "y": 42,
+   "text": "nguồn (auth)\n10.50.0.4",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 146,
+   "text": "resolver trả cho client\n10.50.0.53",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 94,
+   "text": "↓ = resolver\nhỏi nguồn",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 8,
+   "text": "bản ghi api.shop.lab",
+   "size": 16
+  },
+  {
+   "t": "box",
+   "id": "s0",
+   "x": 100,
+   "y": 44,
+   "w": 112.19999999999999,
+   "h": 36,
+   "sharp": true,
+   "text": "10.50.0.80",
+   "size": 15
+  },
+  {
+   "t": "box",
+   "id": "s1",
+   "x": 212.2,
+   "y": 44,
+   "w": 134.2,
+   "h": 36,
+   "sharp": true,
+   "text": "NXDOMAIN",
+   "size": 15,
+   "color": "err",
+   "fill": "err"
+  },
+  {
+   "t": "box",
+   "id": "s2",
+   "x": 346.4,
+   "y": 44,
+   "w": 338.80000000000007,
+   "h": 36,
+   "sharp": true,
+   "text": "khôi phục: 10.50.0.80",
+   "size": 15,
+   "color": "node",
+   "fill": "node"
+  },
+  {
+   "t": "box",
+   "ghost": true,
+   "x": 212.2,
+   "y": 148,
+   "w": 107.80000000000001,
+   "h": 36,
+   "fill": "warn"
+  },
+  {
+   "t": "box",
+   "id": "r0",
+   "x": 188.0,
+   "y": 148,
+   "w": 132.0,
+   "h": 36,
+   "sharp": true,
+   "text": "10.50.0.80",
+   "size": 15
+  },
+  {
+   "t": "box",
+   "id": "r1",
+   "x": 320.0,
+   "y": 148,
+   "w": 264.0,
+   "h": 36,
+   "sharp": true,
+   "text": "NXDOMAIN · nhớ 120 s",
+   "size": 15,
+   "color": "err",
+   "fill": "err"
+  },
+  {
+   "t": "box",
+   "id": "r2",
+   "x": 584.0,
+   "y": 148,
+   "w": 101.20000000000005,
+   "h": 36,
+   "sharp": true,
+   "text": "10.50.0.80",
+   "size": 15,
+   "color": "node",
+   "fill": "node"
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     192.0,
+     82
+    ],
+    [
+     192.0,
+     146
+    ]
+   ],
+   "text": "TTL 60",
+   "labelAt": 0.5,
+   "labelDx": -34,
+   "size": 15
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     324.0,
+     82
+    ],
+    [
+     324.0,
+     146
+    ]
+   ],
+   "color": "err",
+   "text": "NXDOMAIN + SOA",
+   "labelAt": 0.5,
+   "labelDx": 92,
+   "size": 15
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     588.0,
+     82
+    ],
+    [
+     588.0,
+     146
+    ]
+   ],
+   "color": "node",
+   "text": "10.50.0.80",
+   "labelAt": 0.5,
+   "size": 15
+  },
+  {
+   "t": "badge",
+   "x": 200.2,
+   "y": 6,
+   "n": 1,
+   "d": 24,
+   "color": "ink",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 230.2,
+   "y": 8,
+   "text": "xoá ở nguồn",
+   "size": 15
+  },
+  {
+   "t": "badge",
+   "x": 334.4,
+   "y": 6,
+   "n": 3,
+   "d": 24,
+   "color": "ink",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 364.4,
+   "y": 8,
+   "text": "khôi phục ở nguồn",
+   "size": 15
+  },
+  {
+   "t": "badge",
+   "x": 292.0,
+   "y": 102.0,
+   "n": 2,
+   "d": 24,
+   "color": "ink",
+   "size": 15
+  },
+  {
+   "t": "badge",
+   "x": 556.0,
+   "y": 102.0,
+   "n": 4,
+   "d": 24,
+   "color": "ink",
+   "size": 15
+  },
+  {
+   "t": "span",
+   "x1": 212.2,
+   "x2": 320.0,
+   "y": 200,
+   "color": "warn",
+   "textColor": "ink",
+   "text": "49 s\nvẫn trả IP cũ",
+   "size": 15
+  },
+  {
+   "t": "span",
+   "x1": 346.4,
+   "x2": 584.0,
+   "y": 200,
+   "color": "err",
+   "text": "108 s: nguồn đã đúng,\nclient vẫn lỗi",
+   "size": 15
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     212.2,
+     32
+    ],
+    [
+     212.2,
+     270
+    ]
+   ],
+   "color": "muted",
+   "dashed": true,
+   "weight": 1
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     346.4,
+     32
+    ],
+    [
+     346.4,
+     270
+    ]
+   ],
+   "color": "muted",
+   "dashed": true,
+   "weight": 1
+  },
+  {
+   "t": "axis",
+   "x": 188.0,
+   "y": 278,
+   "length": 511.20000000000005,
+   "gap": 66.0,
+   "ticks": [
+    "0s",
+    "30s",
+    "60s",
+    "90s",
+    "120s",
+    "150s",
+    "180s"
+   ],
+   "label": "t"
+  },
+  {
+   "t": "badge",
+   "x": 6,
+   "y": 322,
+   "n": 1,
+   "d": 24,
+   "color": "ink",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 38,
+   "y": 324,
+   "text": "dig @10.50.0.4 → NXDOMAIN, nhưng qua resolver vẫn → 10.50.0.80 (từ cache, TTL còn 49)",
+   "size": 15,
+   "color": "ink"
+  },
+  {
+   "t": "badge",
+   "x": 6,
+   "y": 352,
+   "n": 2,
+   "d": 24,
+   "color": "ink",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 38,
+   "y": 354,
+   "text": "hết TTL 60, client hỏi tiếp: resolver hỏi lại nguồn, nhận NXDOMAIN kèm bản ghi SOA",
+   "size": 15,
+   "color": "ink"
+  },
+  {
+   "t": "text",
+   "x": 38,
+   "y": 376,
+   "text": "SOA = bản ghi mô tả cả vùng shop.lab; ở đây TTL của nó là 120, số cuối cũng là 120",
+   "size": 15,
+   "color": "ink"
+  },
+  {
+   "t": "text",
+   "x": 38,
+   "y": 398,
+   "text": "negative cache: nhớ câu “không có” min(TTL của SOA, số cuối của SOA) = 120 s",
+   "size": 15,
+   "color": "ink"
+  },
+  {
+   "t": "badge",
+   "x": 6,
+   "y": 426,
+   "n": 3,
+   "d": 24,
+   "color": "ink",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 38,
+   "y": 428,
+   "text": "dig @10.50.0.4 → 10.50.0.80 ngay; qua resolver vẫn NXDOMAIN (SOA còn 108, 30 s sau còn 78)",
+   "size": 15,
+   "color": "ink"
+  },
+  {
+   "t": "badge",
+   "x": 6,
+   "y": 456,
+   "n": 4,
+   "d": 24,
+   "color": "ink",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 38,
+   "y": 458,
+   "text": "hết 120 s, resolver mới hỏi lại nguồn và trả đúng 10.50.0.80",
+   "size": 15,
+   "color": "ink"
+  },
+  {
+   "t": "text",
+   "x": 38,
+   "y": 480,
+   "text": "không muốn chờ: xoá cache trên resolver bằng unbound-control flush api.shop.lab",
+   "size": 15,
+   "color": "ink"
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 510,
+   "text": "AWS 20/10/2025 kẹt đúng quãng ③ → ④: sửa DNS xong 2:25 AM PDT, client hết lỗi dần tới 2:40 AM",
+   "size": 15,
+   "color": "ink"
+  }
+ ]
+}

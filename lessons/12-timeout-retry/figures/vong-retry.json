@@ -1,0 +1,585 @@
+{
+ "_": "Small multiples trên MỘT trục thời gian: 1 giây = 11 đơn vị, gốc x = 60 (0s) tới x = 500 (40s). Hàng trên: tải người dùng (lịch 20x10,35x10,20x20) so với năng lực ~26 req/s. Ba hàng dưới: tỉ lệ OK mỗi cửa sổ 5 giây của A, B, E, điểm đặt ở giữa cửa sổ (2.5s, 7.5s ... 37.5s). Mỗi hàng cao 70 đơn vị = 0-100% (y = đáy - 0.7 × %). Vùng tô warn 10-20s = đợt tăng (trigger); nhãn ×4 err ở hàng B = nguyên nhân gốc (retry khuếch đại). Không vẽ chồng ba đường lên một trục vì A, B, E trùng nhau ở 100% (0-10s, 30-40s) và A, B trùng nhau ở đáy (20-25s).",
+ "strategy": "incident",
+ "source": "../README.md",
+ "caption": "Cùng một đợt tăng tải 10 giây (20 → 35 → 20 req/s, năng lực ~26 req/s) cho ba kết cục: không retry thì tự hồi phục sau khoảng 10 giây; retry ngay 3 lần thì lần gọi thật gấp 4 và tỉ lệ OK kẹt ở 0-3% tới hết bài đo dù tải người dùng đã về 20 req/s; load shedding + retry budget giữ 75-80% trong đợt tăng và hồi phục ngay.",
+ "elements": [
+  {
+   "t": "box",
+   "id": "spike",
+   "x": 170,
+   "y": 30,
+   "w": 110,
+   "h": 670,
+   "ghost": true,
+   "fill": "warn",
+   "sharp": true,
+   "opacity": 60
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 0,
+   "text": "Tải người dùng: đợt tăng 10 giây, giống nhau ở cả ba lần chạy",
+   "size": 16
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     60,
+     78
+    ],
+    [
+     500,
+     78
+    ]
+   ],
+   "color": "muted",
+   "dashed": true,
+   "rough": 0
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     60,
+     90
+    ],
+    [
+     170,
+     90
+    ],
+    [
+     170,
+     60
+    ],
+    [
+     280,
+     60
+    ],
+    [
+     280,
+     90
+    ],
+    [
+     500,
+     90
+    ]
+   ],
+   "weight": 3,
+   "smooth": false
+  },
+  {
+   "t": "text",
+   "x": 225,
+   "y": 36,
+   "text": "35 req/s",
+   "size": 15,
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 115,
+   "y": 96,
+   "text": "20 req/s",
+   "size": 15,
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 390,
+   "y": 96,
+   "text": "20 req/s",
+   "size": 15,
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 516,
+   "y": 68,
+   "text": "năng lực ~26 req/s",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 516,
+   "y": 90,
+   "text": "2 máy × 4 worker,\nmỗi request 300 ms",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 130,
+   "text": "35 > 26: worker bận hết, request mới phải xếp hàng chờ trên server.\nChờ quá 2 s thì client bỏ đi (timeout): tính là thất bại.\nNhưng server không biết, tới lượt vẫn làm nốt request đó: công cốc.",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 206,
+   "text": "Tỉ lệ OK (request thành công) trong mỗi 5 giây",
+   "size": 16
+  },
+  {
+   "t": "text",
+   "x": 412,
+   "y": 207,
+   "text": "(A, B, E: tên lần chạy trong bài)",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "badge",
+   "x": 6,
+   "y": 236,
+   "n": "A",
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 42,
+   "y": 240,
+   "text": "không retry",
+   "size": 16
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     60,
+     274
+    ],
+    [
+     60,
+     344
+    ],
+    [
+     500,
+     344
+    ]
+   ],
+   "color": "line",
+   "weight": 1
+  },
+  {
+   "t": "text",
+   "x": 54,
+   "y": 264,
+   "text": "100%",
+   "size": 15,
+   "color": "muted",
+   "align": "right"
+  },
+  {
+   "t": "text",
+   "x": 54,
+   "y": 334,
+   "text": "0%",
+   "size": 15,
+   "color": "muted",
+   "align": "right"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     87.5,
+     274
+    ],
+    [
+     142.5,
+     274
+    ],
+    [
+     197.5,
+     274
+    ],
+    [
+     252.5,
+     316.7
+    ],
+    [
+     307.5,
+     342.6
+    ],
+    [
+     362.5,
+     313.9
+    ],
+    [
+     417.5,
+     274
+    ],
+    [
+     472.5,
+     274
+    ]
+   ],
+   "weight": 3,
+   "smooth": false
+  },
+  {
+   "t": "text",
+   "x": 244,
+   "y": 314,
+   "text": "39%",
+   "size": 15,
+   "align": "right"
+  },
+  {
+   "t": "text",
+   "x": 307.5,
+   "y": 350,
+   "text": "2%",
+   "size": 15,
+   "align": "center"
+  },
+  {
+   "t": "span",
+   "x1": 280,
+   "x2": 390,
+   "y": 280,
+   "text": "hồi phục ~10 s",
+   "side": "above",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 516,
+   "y": 270,
+   "text": "tự hồi phục sau ~10 s",
+   "size": 16
+  },
+  {
+   "t": "text",
+   "x": 516,
+   "y": 292,
+   "text": "server làm nốt hàng đợi tồn\n(toàn công cốc), rồi về 100%",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "badge",
+   "x": 6,
+   "y": 380,
+   "n": "B",
+   "color": "err"
+  },
+  {
+   "t": "text",
+   "x": 42,
+   "y": 384,
+   "text": "retry 3 lần, thử lại ngay",
+   "size": 16
+  },
+  {
+   "t": "text",
+   "x": 258,
+   "y": 385,
+   "text": "(request lỗi được gửi lại tới 3 lần)",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 42,
+   "y": 406,
+   "text": "vòng tự nuôi: hàng đợi dài → timeout → retry → thêm lần gọi → hàng đợi dài thêm",
+   "size": 15
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     60,
+     440
+    ],
+    [
+     60,
+     510
+    ],
+    [
+     500,
+     510
+    ]
+   ],
+   "color": "line",
+   "weight": 1
+  },
+  {
+   "t": "text",
+   "x": 54,
+   "y": 430,
+   "text": "100%",
+   "size": 15,
+   "color": "muted",
+   "align": "right"
+  },
+  {
+   "t": "text",
+   "x": 54,
+   "y": 500,
+   "text": "0%",
+   "size": 15,
+   "color": "muted",
+   "align": "right"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     87.5,
+     440
+    ],
+    [
+     142.5,
+     440
+    ],
+    [
+     197.5,
+     440
+    ],
+    [
+     252.5,
+     440
+    ],
+    [
+     307.5,
+     507.9
+    ],
+    [
+     362.5,
+     510
+    ],
+    [
+     417.5,
+     510
+    ],
+    [
+     472.5,
+     508.6
+    ]
+   ],
+   "color": "err",
+   "weight": 3,
+   "smooth": false
+  },
+  {
+   "t": "text",
+   "x": 212,
+   "y": 446,
+   "text": "số lần gọi thật\n÷ số yêu cầu:",
+   "size": 15,
+   "align": "right"
+  },
+  {
+   "t": "text",
+   "x": 250,
+   "y": 454,
+   "text": "×1.7",
+   "size": 16,
+   "align": "right"
+  },
+  {
+   "t": "text",
+   "x": 307.5,
+   "y": 454,
+   "text": "×5.2",
+   "size": 16,
+   "color": "err",
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 362.5,
+   "y": 454,
+   "text": "×4.2",
+   "size": 16,
+   "color": "err",
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 417.5,
+   "y": 454,
+   "text": "×4.0",
+   "size": 16,
+   "color": "err",
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 472.5,
+   "y": 454,
+   "text": "×4.0",
+   "size": 16,
+   "color": "err",
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 516,
+   "y": 436,
+   "text": "kẹt ở 0-3% tới hết 40 s",
+   "size": 16,
+   "color": "err"
+  },
+  {
+   "t": "text",
+   "x": 516,
+   "y": 458,
+   "text": "tải người dùng đã về 20/s,\nnhưng mỗi request thành 4\nlần gọi (1 gốc + 3 retry):\nserver vẫn quá tải",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "badge",
+   "x": 6,
+   "y": 556,
+   "n": "E",
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 42,
+   "y": 560,
+   "text": "load shedding + retry budget 10%",
+   "size": 16
+  },
+  {
+   "t": "text",
+   "x": 42,
+   "y": 582,
+   "text": "(server trả 503 ngay khi hàng đợi dài hơn số worker; tổng retry ≤ 10% số yêu cầu)",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     60,
+     616
+    ],
+    [
+     60,
+     686
+    ],
+    [
+     500,
+     686
+    ]
+   ],
+   "color": "line",
+   "weight": 1
+  },
+  {
+   "t": "text",
+   "x": 54,
+   "y": 606,
+   "text": "100%",
+   "size": 15,
+   "color": "muted",
+   "align": "right"
+  },
+  {
+   "t": "text",
+   "x": 54,
+   "y": 676,
+   "text": "0%",
+   "size": 15,
+   "color": "muted",
+   "align": "right"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     87.5,
+     616
+    ],
+    [
+     142.5,
+     616
+    ],
+    [
+     197.5,
+     630
+    ],
+    [
+     252.5,
+     633.5
+    ],
+    [
+     307.5,
+     617.4
+    ],
+    [
+     362.5,
+     616
+    ],
+    [
+     417.5,
+     616
+    ],
+    [
+     472.5,
+     616
+    ]
+   ],
+   "color": "node",
+   "weight": 3,
+   "smooth": false
+  },
+  {
+   "t": "text",
+   "x": 197.5,
+   "y": 638,
+   "text": "80%",
+   "size": 15,
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 252.5,
+   "y": 642,
+   "text": "75%",
+   "size": 15,
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 516,
+   "y": 612,
+   "text": "giữ 75-80%, hồi phục ngay",
+   "size": 16,
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 516,
+   "y": 634,
+   "text": "phần vượt năng lực bị 503\nngay: không còn công cốc;\nlần gọi thật chỉ ×1.1-1.2",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "axis",
+   "x": 60,
+   "y": 712,
+   "length": 460,
+   "gap": 110,
+   "ticks": [
+    "0s",
+    "10s",
+    "20s",
+    "30s",
+    "40s"
+   ],
+   "label": "t"
+  }
+ ]
+}

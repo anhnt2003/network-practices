@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""pool-client: giả lập connection pool của một ứng dụng gọi HTTP tới backend (bài 11).
+
+Giống connection pool trong code thật (HttpClient của Java, http.Agent của Node,
+requests.Session của Python, ALB giữ kết nối tới target...): mở MỘT kết nối, giữ lại,
+dùng lại cho các request sau, miễn là kết nối chưa idle quá --pool-idle giây.
+
+Ví dụ (chạy trong lb; app trên web1 đóng kết nối idle sau 5 giây):
+  pool-client --gap 6 --pool-idle 60     # pool giữ lâu hơn server -> dùng lại kết nối đã chết
+  pool-client --gap 6 --pool-idle 4      # pool bỏ kết nối trước server -> không lỗi
+  pool-client --gap 6 --pool-idle 60 --method POST   # POST: không được tự thử lại
+"""
+import argparse, http.client, time
+from urllib.parse import urlparse
+
+p = argparse.ArgumentParser(description="Giả lập connection pool gọi backend")
+p.add_argument("--url", default="http://10.20.0.11:8080/api/")
+p.add_argument("--requests", type=int, default=4, help="gửi bao nhiêu request")
+p.add_argument("--gap", type=float, default=6, help="nghỉ bao nhiêu giây giữa hai request")
+p.add_argument("--pool-idle", type=float, default=60, help="pool giữ kết nối idle tối đa bao nhiêu giây")
+p.add_argument("--method", default="GET", choices=["GET", "POST"])
+a = p.parse_args()
+
+u = urlparse(a.url)
+path = (u.path or "/") + ("?" + u.query if u.query else "")
+if a.method == "POST" and path.startswith("/api/") and path == "/api/":
+    path = "/api/order"
+conn, last_used = None, 0.0
+
+for i in range(1, a.requests + 1):
+    idle = time.time() - last_used
+    note = ""
+    if conn is not None and idle > a.pool_idle:
+        conn.close(); conn = None
+        note = f"(pool bỏ kết nối cũ vì idle {idle:.1f}s > {a.pool_idle:g}s)"
+    reused = conn is not None
+    if conn is None:
+        conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=5)
+        conn.connect()
+    port = conn.sock.getsockname()[1]
+    label = f"#{i} {a.method} {path} qua cổng {port} " + (f"(DÙNG LẠI, đã idle {idle:.1f}s)" if reused else "(kết nối MỚI)")
+    try:
+        conn.request(a.method, path, body=(b"x=1" if a.method == "POST" else None))
+        r = conn.getresponse(); body = r.read().decode().strip()
+        print(f"{label} {note}-> {r.status} {body}", flush=True)
+    except (http.client.RemoteDisconnected, ConnectionResetError, BrokenPipeError) as e:
+        print(f"{label} {note}-> LỖI {type(e).__name__}: {e}", flush=True)
+        conn.close(); conn = None
+    last_used = time.time()
+    if i < a.requests:
+        time.sleep(a.gap)

@@ -1,0 +1,267 @@
+{
+ "_": "Hai góc nhìn trên cùng một chuỗi. Giữa: 3 chứng chỉ lb gửi (pki-lab root-doi), root ở trên, kiểm tra đi LÊN như hình chuoi-tin-cay bài 05 ('lên người ký'); số 0/1/2 là thứ tự openssl s_client in. Trái: trust store client mới có Root X2 (tự ký) ngang mắt xích 2, nên đường node rẽ ngang và dừng. Phải: trust store client cũ chỉ có Old Root, đặt CAO hơn mắt xích 2, nên đường err đi tiếp lên qua cầu (bản cross-sign). l4 = bản cross-sign (cây cầu), thứ bài đang nói tới.",
+ "strategy": "mechanism",
+ "source": "../README.md",
+ "caption": "lb gửi cùng một chuỗi 3 chứng chỉ (shop.lab ← NetLab R4 ← NetLab Root X2 bản do NetLab Old Root ký); client mới có Root X2 trong trust store nên dừng ở đó và thành công; client cũ chỉ có Old Root nên đi tiếp qua cầu lên Old Root đã hết hạn 1/1/2025 và báo certificate has expired, như Let's Encrypt ngày 30/9/2021.",
+ "elements": [
+  {
+   "t": "badge",
+   "x": 6,
+   "y": 0,
+   "n": 2,
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 42,
+   "y": 4,
+   "text": "client mới",
+   "size": 17
+  },
+  {
+   "t": "badge",
+   "x": 515,
+   "y": 0,
+   "n": 3,
+   "color": "err"
+  },
+  {
+   "t": "text",
+   "x": 551,
+   "y": 4,
+   "text": "client cũ",
+   "size": 17
+  },
+  {
+   "t": "text",
+   "x": 348,
+   "y": 30,
+   "text": "client lên người ký từng bậc, gặp\nCA có sẵn trong trust store thì dừng;\nmọi bậc đã đi qua phải còn hạn",
+   "size": 15,
+   "align": "center"
+  },
+  {
+   "t": "frame",
+   "id": "lb",
+   "x": 216,
+   "y": 100,
+   "w": 264,
+   "h": 360,
+   "color": "muted"
+  },
+  {
+   "t": "badge",
+   "x": 228,
+   "y": 110,
+   "n": 1,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 264,
+   "y": 114,
+   "text": "lb gửi y hệt cho cả hai",
+   "size": 16
+  },
+  {
+   "t": "box",
+   "id": "c2",
+   "x": 228,
+   "y": 150,
+   "w": 240,
+   "h": 64,
+   "text": "NetLab Root X2\nbản do NetLab Old Root ký",
+   "size": 16,
+   "color": "l4",
+   "fill": "l4"
+  },
+  {
+   "t": "box",
+   "id": "c1",
+   "x": 228,
+   "y": 264,
+   "w": 240,
+   "h": 64,
+   "text": "NetLab R4\ndo NetLab Root X2 ký",
+   "size": 16
+  },
+  {
+   "t": "box",
+   "id": "c0",
+   "x": 228,
+   "y": 378,
+   "w": 240,
+   "h": 64,
+   "text": "shop.lab\ndo NetLab R4 ký",
+   "size": 16
+  },
+  {
+   "t": "arrow",
+   "from": "c0",
+   "to": "c1",
+   "fromSide": "top",
+   "toSide": "bottom",
+   "text": "lên người ký",
+   "labelDx": 56,
+   "labelDy": 0
+  },
+  {
+   "t": "arrow",
+   "from": "c1",
+   "to": "c2",
+   "fromSide": "top",
+   "toSide": "bottom",
+   "text": "lên người ký",
+   "labelDx": 56,
+   "labelDy": 0
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 126,
+   "text": "trust store có:",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "box",
+   "id": "x2",
+   "x": 0,
+   "y": 152,
+   "w": 170,
+   "h": 60,
+   "text": "NetLab Root X2\n(root mới, tự ký)",
+   "size": 16,
+   "color": "node"
+  },
+  {
+   "t": "check",
+   "x": 150,
+   "y": 128
+  },
+  {
+   "t": "arrow",
+   "from": "c2",
+   "to": "x2",
+   "fromSide": "left",
+   "toSide": "right",
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 24,
+   "y": 222,
+   "text": "Root X2 lb gửi trùng tên,\ntrùng khoá với bản đã có:\nđã tin → dừng ở đây,\nkhông cần tới Old Root",
+   "size": 15,
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 515,
+   "y": 40,
+   "text": "trust store chỉ có:",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "box",
+   "id": "old",
+   "x": 515,
+   "y": 64,
+   "w": 200,
+   "h": 60,
+   "text": "NetLab Old Root\nhết hạn 1/1/2025",
+   "size": 16,
+   "color": "err",
+   "dashed": true
+  },
+  {
+   "t": "cross",
+   "x": 694,
+   "y": 52
+  },
+  {
+   "t": "arrow",
+   "from": "c2",
+   "to": "old",
+   "fromSide": "right",
+   "toSide": "bottom",
+   "toAt": 0.35,
+   "route": "hv",
+   "color": "err",
+   "text": "không có X2:\nđi qua cầu",
+   "labelAt": 0.85,
+   "labelDx": 62,
+   "labelDy": 0
+  },
+  {
+   "t": "text",
+   "x": 492,
+   "y": 200,
+   "text": "cầu (cross-sign): Root X2\ncó 2 chứng chỉ cùng tên,\ncùng khoá: bản tự ký\n(client mới có) và bản do\nOld Root ký (lb gửi), để\nclient chỉ tin Old Root\nvẫn nối lên được",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "code",
+   "id": "ok",
+   "x": 0,
+   "y": 490,
+   "size": 14,
+   "color": "node",
+   "title": "curl --cacert /pki/alt/root-moi.crt",
+   "text": "Xin chào từ web1 (10.20.0.11)"
+  },
+  {
+   "t": "code",
+   "id": "bad",
+   "x": 372,
+   "y": 490,
+   "size": 14,
+   "color": "err",
+   "title": "curl --cacert /pki/alt/root-cu.crt",
+   "text": "curl: (60) SSL certificate OpenSSL\nverify result: certificate has\nexpired (10)"
+  },
+  {
+   "t": "arrow",
+   "from": "x2",
+   "to": "ok",
+   "fromSide": "bottom",
+   "fromAt": 0.07,
+   "toSide": "top",
+   "toAt": 0.034,
+   "color": "node",
+   "dashed": true
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     706,
+     124
+    ],
+    [
+     706,
+     490
+    ]
+   ],
+   "color": "err",
+   "dashed": true
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 616,
+   "text": "Chỉ client phải đi qua cầu mới hỏng. Ngày 30/9/2021, Let's Encrypt gặp đúng cảnh này:",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 638,
+   "text": "Old Root là DST Root CA X3 (hết hạn 30/9/2021), Root X2 là ISRG Root X1, R4 là R3",
+   "size": 15,
+   "color": "muted"
+  }
+ ]
+}

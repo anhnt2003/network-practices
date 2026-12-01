@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# pki-lab <chế-độ>: đổi bộ chứng chỉ mà lb đưa cho client (bài 14). Chạy trong máy lb.
+#
+#   chuan              chứng chỉ mặc định của lab (Root CA ký thẳng cho shop.lab)
+#   het-han            chứng chỉ shop.lab đã hết hạn (hiệu lực 2024-01-01 -> 2025-01-01)
+#   thieu-trung-gian   Root -> Intermediate -> shop.lab, nhưng lb CHỈ gửi chứng chỉ shop.lab
+#   du-chuoi           như trên, lb gửi shop.lab + Intermediate (cấu hình đúng)
+#   root-doi           tái hiện kiểu Let's Encrypt 2021: root cũ đã hết hạn, root mới thay thế,
+#                      lb gửi chuỗi có chứng chỉ "cross-sign" nối root mới về root cũ
+#
+# Các file CA để client dùng với --cacert nằm ở /pki/alt/ (client cũng đọc được).
+set -euo pipefail
+MODE="${1:?Dùng: pki-lab chuan|het-han|thieu-trung-gian|du-chuoi|root-doi}"
+A=/pki/alt; K=/pki/private/alt; T=/run/tls
+mkdir -p "$A" "$K" "$T"
+cd "$K"
+
+leaf_ext() { printf 'subjectAltName=DNS:shop.lab,DNS:www.shop.lab\nbasicConstraints=CA:FALSE\nkeyUsage=digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\n' > leaf.ext; }
+ca_ext()   { printf 'basicConstraints=critical,CA:TRUE,pathlen:%s\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n' "$1" > ca.ext; }
+key()      { [ -f "$1" ] || openssl genrsa -out "$1" 2048 2>/dev/null; }
+serve()    { cat "$@" > "$T/cert.pem"; nginx -s reload 2>/dev/null; sleep 1; echo "lb giờ gửi cho client: $(grep -c BEGIN "$T/cert.pem") chứng chỉ ($*)"; }
+
+case "$MODE" in
+  chuan)
+    cp /pki/private/shop.lab.key "$T/key.pem"; serve /pki/shop.lab.crt ;;
+
+  het-han)
+    key leaf.key; leaf_ext
+    openssl req -new -key leaf.key -subj "/CN=shop.lab" -out leaf.csr
+    openssl x509 -req -in leaf.csr -CA /pki/ca.crt -CAkey /pki/private/ca.key -CAcreateserial \
+      -not_before 20240101000000Z -not_after 20250101000000Z -extfile leaf.ext -out "$A/het-han.crt" 2>/dev/null
+    cp leaf.key "$T/key.pem"; serve "$A/het-han.crt" ;;
+
+  thieu-trung-gian|du-chuoi)
+    key inter.key; key leaf.key; leaf_ext; ca_ext 0
+    if [ ! -f "$A/intermediate.crt" ]; then
+      openssl req -new -key inter.key -subj "/CN=NetLab Intermediate CA" -out inter.csr
+      openssl x509 -req -in inter.csr -CA /pki/ca.crt -CAkey /pki/private/ca.key -CAcreateserial \
+        -days 1825 -extfile ca.ext -out "$A/intermediate.crt" 2>/dev/null
+      openssl req -new -key leaf.key -subj "/CN=shop.lab" -out leaf.csr
+      openssl x509 -req -in leaf.csr -CA "$A/intermediate.crt" -CAkey inter.key -CAcreateserial \
+        -days 90 -extfile leaf.ext -out "$A/leaf-qua-trung-gian.crt" 2>/dev/null
+    fi
+    cp leaf.key "$T/key.pem"
+    if [ "$MODE" = thieu-trung-gian ]; then serve "$A/leaf-qua-trung-gian.crt"
+    else serve "$A/leaf-qua-trung-gian.crt" "$A/intermediate.crt"; fi ;;
+
+  root-doi)
+    # root cũ (vai DST Root CA X3): hết hạn trong quá khứ
+    # root mới (vai ISRG Root X1): tự ký, còn hạn lâu
+    # cross-sign: cùng khoá + tên của root mới, nhưng do root cũ ký (để máy cũ chưa có root mới vẫn tin)
+    key old.key; key new.key; key r3.key; key leaf.key; leaf_ext
+    if [ ! -f "$A/root-moi.crt" ]; then
+      ca_ext 2
+      openssl req -x509 -new -key old.key -subj "/CN=NetLab Old Root" \
+        -addext "keyUsage=critical,keyCertSign,cRLSign" \
+        -not_before 20150101000000Z -not_after 20250101000000Z -out "$A/root-cu.crt" 2>/dev/null
+      openssl req -x509 -new -key new.key -subj "/CN=NetLab Root X2" -days 7300 \
+        -addext "keyUsage=critical,keyCertSign,cRLSign" -out "$A/root-moi.crt" 2>/dev/null
+      openssl req -new -key new.key -subj "/CN=NetLab Root X2" -out new.csr
+      openssl x509 -req -in new.csr -CA "$A/root-cu.crt" -CAkey old.key -CAcreateserial \
+        -not_before 20160101000000Z -not_after 20300101000000Z -extfile ca.ext -out "$A/root-moi-cross.crt" 2>/dev/null
+      ca_ext 0
+      openssl req -new -key r3.key -subj "/CN=NetLab R4" -out r3.csr
+      openssl x509 -req -in r3.csr -CA "$A/root-moi.crt" -CAkey new.key -CAcreateserial \
+        -days 1825 -extfile ca.ext -out "$A/r4.crt" 2>/dev/null
+      openssl req -new -key leaf.key -subj "/CN=shop.lab" -out leaf.csr
+      openssl x509 -req -in leaf.csr -CA "$A/r4.crt" -CAkey r3.key -CAcreateserial \
+        -days 90 -extfile leaf.ext -out "$A/leaf-r4.crt" 2>/dev/null
+    fi
+    cp leaf.key "$T/key.pem"; serve "$A/leaf-r4.crt" "$A/r4.crt" "$A/root-moi-cross.crt" ;;
+
+  *) echo "Không biết chế độ '$MODE'"; exit 1 ;;
+esac

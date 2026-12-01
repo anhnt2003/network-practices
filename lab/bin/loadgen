@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""loadgen: giả lập traffic tới API, có timeout và retry (bài 12).
+
+Traffic thật là "vòng hở": người dùng mới cứ tới đều đặn, KHÔNG chờ server rảnh.
+loadgen tạo request theo lịch tốc độ (--schedule), mỗi request chờ tối đa --timeout giây,
+lỗi thì thử lại tối đa --retries lần. Cứ mỗi --window giây in một dòng thống kê.
+
+Ví dụ (năng lực của lab: ~26 request/giây):
+  loadgen --schedule 20x10,35x10,20x20 --retries 0                 # đợt tăng 10 giây, không retry
+  loadgen --schedule 20x10,35x10,20x20 --retries 3                 # như trên, thử lại ngay
+  loadgen --schedule 20x10,35x10,20x20 --retries 3 --backoff expo  # thử lại có backoff + jitter
+  loadgen --schedule 20x10,35x10,20x20 --retries 3 --backoff expo --budget 0.1   # + retry budget 10%
+"""
+import argparse, http.client, random, ssl, threading, time
+from urllib.parse import urlparse
+
+p = argparse.ArgumentParser(description="Giả lập traffic tới API, có timeout và retry")
+p.add_argument("--url", default="https://shop.lab/api/slow?ms=300")
+p.add_argument("--schedule", default="20x10,35x10,20x20",
+               help="các pha 'tốc_độ x số_giây', vd 20x10,35x10,20x20 = 20 req/s trong 10s, rồi 35 req/s 10s, rồi 20 req/s 20s")
+p.add_argument("--timeout", type=float, default=2.0, help="mỗi lần gọi chờ tối đa bao nhiêu giây")
+p.add_argument("--retries", type=int, default=0, help="thử lại tối đa bao nhiêu lần khi lỗi")
+p.add_argument("--backoff", choices=["none", "expo"], default="none",
+               help="none: thử lại ngay; expo: chờ ngẫu nhiên trong 0-0.2s, 0-0.4s, 0-0.8s...")
+p.add_argument("--budget", type=float, default=None,
+               help="retry budget: tổng số lần thử lại không vượt quá tỉ lệ này của số yêu cầu, vd 0.1 = 10%%")
+p.add_argument("--window", type=float, default=5.0, help="mỗi bao nhiêu giây in một dòng")
+p.add_argument("--cacert", default="/pki/ca.crt")
+a = p.parse_args()
+
+phases = [(float(r), float(s)) for r, s in (x.split("x") for x in a.schedule.split(","))]
+u = urlparse(a.url)
+path = u.path + ("?" + u.query if u.query else "")
+ctx = ssl.create_default_context(cafile=a.cacert) if u.scheme == "https" else None
+lock = threading.Lock()
+T0 = time.time()
+BUD = {"req": 0, "retry": 0}   # đếm cho retry budget
+W = {}            # cửa sổ -> bộ đếm
+
+
+def win(t):
+    k = int((t - T0) // a.window)
+    return W.setdefault(k, {"moi": 0, "goi": 0, "ok": 0, "fail": 0})
+
+
+def once():
+    c = (http.client.HTTPSConnection(u.hostname, u.port or 443, timeout=a.timeout, context=ctx) if ctx
+         else http.client.HTTPConnection(u.hostname, u.port or 80, timeout=a.timeout))
+    try:
+        c.request("GET", path)
+        r = c.getresponse()
+        r.read()
+        return r.status < 500
+    except OSError:
+        return False
+    finally:
+        c.close()
+
+
+def request():
+    with lock:
+        win(time.time())["moi"] += 1
+        BUD["req"] += 1
+    for attempt in range(a.retries + 1):
+        with lock:
+            if attempt > 0 and a.budget is not None:
+                if BUD["retry"] >= a.budget * BUD["req"]:
+                    break                      # hết ngân sách thử lại: chịu thất bại luôn
+                BUD["retry"] += 1
+            win(time.time())["goi"] += 1
+        if once():
+            with lock:
+                win(time.time())["ok"] += 1
+            return
+        if attempt < a.retries and a.backoff == "expo":
+            time.sleep(random.uniform(0, 0.2 * 2 ** attempt))
+    with lock:
+        win(time.time())["fail"] += 1
+
+
+def report(k):
+    w = W.get(k, {"moi": 0, "goi": 0, "ok": 0, "fail": 0})
+    done = w["ok"] + w["fail"]
+    rate = next((r for r, s, st in sched if st <= k * a.window < st + s), sched[-1][0])
+    print(f"{k*a.window:4.0f}-{(k+1)*a.window:<3.0f}s | tải {rate:4.0f}/s | yêu cầu mới {w['moi']:4d} | "
+          f"lần gọi thật {w['goi']:4d} ({('x%.1f' % (w['goi']/w['moi'])) if w['moi'] else '  - '}) | "
+          f"thành công {w['ok']:4d} | thất bại {w['fail']:4d} | tỉ lệ OK {100*w['ok']/max(done,1):3.0f}%", flush=True)
+
+
+sched, st = [], 0.0
+for r, s in phases:
+    sched.append((r, s, st)); st += s
+total = st
+print(f"lịch tải: {a.schedule} (req/s x giây) · timeout {a.timeout:g}s · retry {a.retries}"
+      f" ({'thử lại ngay' if a.backoff == 'none' else 'backoff + jitter'})"
+      f"{'' if a.budget is None else f' · budget {a.budget:.0%}'} · {a.url}", flush=True)
+
+threads, next_report = [], 1
+for rate, secs, start in sched:
+    n = int(rate * secs)
+    for i in range(n):
+        target = T0 + start + i / rate
+        while time.time() < target:
+            time.sleep(max(0.0, min(0.005, target - time.time())))
+            while time.time() >= T0 + next_report * a.window:
+                report(next_report - 1); next_report += 1
+        t = threading.Thread(target=request, daemon=True)
+        t.start(); threads.append(t)
+# đợi các request còn đang chạy (kể cả retry) rồi in nốt
+deadline = time.time() + a.timeout * (a.retries + 1) + 5
+for t in threads:
+    t.join(max(0, deadline - time.time()))
+while next_report * a.window <= total + a.window:
+    report(next_report - 1); next_report += 1

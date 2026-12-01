@@ -1,0 +1,47 @@
+{
+  "_": "Bản đồ lab. Người đọc: dev, network còn mơ hồ. Ba mạng là ba khung, router và lb đứng vắt qua ranh giới vì mỗi máy có hai chân. Đường hot là một request; badge là số bài.",
+  "strategy": "architecture",
+  "source": "../README.md",
+  "caption": "Một lệnh curl https://shop.lab đi qua ba mạng và sáu chặng, mỗi chặng do một máy khác nhau xử lý; số trên hình là số bài học.",
+  "elements": [
+    {"t":"frame","id":"f1","x":0,"y":0,"w":190,"h":330,"title":"mạng nhà · 10.10.1.0/24","color":"muted","dashed":true},
+    {"t":"frame","id":"f2","x":205,"y":0,"w":320,"h":330,"title":"internet · 203.0.113.0/24","color":"muted","dashed":true},
+    {"t":"frame","id":"f3","x":540,"y":0,"w":180,"h":330,"title":"shop · 10.20.0.0/24","color":"muted","dashed":true},
+
+    {"t":"window","id":"client","x":10,"y":100,"w":100,"h":84,"text":"client\n10.10.1.10","size":16},
+    {"t":"text","x":10,"y":200,"text":"curl https://shop.lab","mono":true,"size":14},
+
+    {"t":"box","id":"router","x":158,"y":100,"w":80,"h":84,"text":"router\nNAT","size":17,"fill":"soft"},
+    {"t":"text","x":184,"y":62,"text":".1","align":"right","size":15,"color":"muted"},
+    {"t":"text","x":211,"y":62,"text":".10","size":15,"color":"muted"},
+
+    {"t":"box","id":"lb","x":492,"y":100,"w":80,"h":84,"text":"lb\nnginx","size":17,"fill":"soft"},
+    {"t":"text","x":519,"y":62,"text":".80","align":"right","size":15,"color":"muted"},
+    {"t":"text","x":546,"y":62,"text":".2","size":15,"color":"muted"},
+
+    {"t":"box","id":"web1","x":615,"y":56,"w":95,"h":50,"text":"web1 .11","size":16},
+    {"t":"box","id":"web2","x":615,"y":200,"w":95,"h":50,"text":"web2 .12","size":16},
+
+    {"t":"box","id":"res","x":228,"y":250,"w":110,"h":56,"text":"dns-resolver\n.53","size":15},
+    {"t":"box","id":"auth","x":400,"y":250,"w":100,"h":56,"text":"dns-auth\n.54","size":15},
+
+    {"t":"arrow","from":"client","to":"router","color":"hot"},
+    {"t":"arrow","from":"router","to":"lb","color":"hot","weight":3},
+    {"t":"arrow","from":"router","to":"res","color":"hot","fromSide":"bottom","fromAt":0.75,"toSide":"top","toAt":0.25},
+    {"t":"arrow","from":"res","to":"auth","color":"hot","dashed":true,"text":"hỏi dùm","labelDy":-16},
+    {"t":"arrow","from":"lb","to":"web1","color":"hot","fromSide":"right","fromAt":0.3,"toSide":"left"},
+    {"t":"arrow","from":"lb","to":"web2","fromSide":"right","fromAt":0.7,"toSide":"left","dashed":true},
+    {"t":"text","x":550,"y":240,"text":"lượt sau","size":15,"color":"muted"},
+
+    {"t":"badge","x":118,"y":102,"n":1,"color":"hot"},
+    {"t":"badge","x":262,"y":196,"n":2,"color":"hot"},
+    {"t":"badge","x":258,"y":150,"n":3,"color":"hot"},
+    {"t":"text","x":294,"y":154,"text":"TCP :443","size":15},
+    {"t":"badge","x":225,"y":84,"n":4,"color":"hot"},
+    {"t":"badge","x":375,"y":150,"n":5,"color":"hot"},
+    {"t":"text","x":411,"y":154,"text":"TLS · HTTP","size":15},
+    {"t":"badge","x":588,"y":30,"n":6,"color":"hot"},
+
+    {"t":"text","x":0,"y":344,"text":"đường tô màu: một request đi ra · số trong vòng tròn: số bài học","size":15,"color":"muted"}
+  ]
+}

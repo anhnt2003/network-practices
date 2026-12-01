@@ -1,0 +1,170 @@
+{
+ "_": "Bắt tay TCP thật (tcpdump từ client). Người đọc: dev, network còn mơ hồ. Ba phần nối nhau theo thời gian: bắt tay 3 gói (l4) rồi mới tới gói dữ liệu đầu tiên (hot), cuối cùng đóng (muted). Cột bên phải: nghĩa của từng gói bằng lời thường. Bỏ gói ACK trơn ack 73 của lb: ack 73 đã nằm trên gói 200 OK. Giữ ACK 326 của client (người xem hỏi ai xác nhận 325 byte).",
+ "strategy": "interaction",
+ "source": "../README.md",
+ "caption": "Trước khi byte dữ liệu đầu tiên (GET /, 72 byte) được gửi, client và lb đã trao 3 gói SYN, SYN-ACK, ACK với số seq/ack thật; xong việc thì FIN hai chiều đóng kết nối.",
+ "elements": [
+  {
+   "t": "sequence",
+   "x": 0,
+   "y": 0,
+   "gap": 352,
+   "actors": [
+    {
+     "id": "c",
+     "label": "client\n10.10.1.10\nport 52026"
+    },
+    {
+     "id": "lb",
+     "label": "lb (nginx)\n203.0.113.80\nport 80"
+    }
+   ],
+   "messages": [
+    {
+     "divider": "bắt tay 3 bước: chưa có byte dữ liệu nào"
+    },
+    {
+     "from": "c",
+     "to": "lb",
+     "text": "SYN · seq 1036785825",
+     "color": "l4"
+    },
+    {
+     "from": "lb",
+     "to": "c",
+     "text": "SYN-ACK · seq 4193806968 · ack 1036785826",
+     "color": "l4"
+    },
+    {
+     "from": "c",
+     "to": "lb",
+     "text": "ACK · ack 1",
+     "color": "l4"
+    },
+    {
+     "divider": "dữ liệu"
+    },
+    {
+     "from": "c",
+     "to": "lb",
+     "text": "GET / · 72 byte (seq 1:73)",
+     "color": "hot"
+    },
+    {
+     "from": "lb",
+     "to": "c",
+     "text": "200 OK · 325 byte (seq 1:326) · ack 73",
+     "color": "hot"
+    },
+    {
+     "from": "c",
+     "to": "lb",
+     "text": "ACK · ack 326",
+     "color": "hot"
+    },
+    {
+     "divider": "đóng kết nối"
+    },
+    {
+     "from": "c",
+     "to": "lb",
+     "text": "FIN",
+     "color": "muted"
+    },
+    {
+     "from": "lb",
+     "to": "c",
+     "text": "FIN",
+     "color": "muted"
+    },
+    {
+     "from": "c",
+     "to": "lb",
+     "text": "ACK",
+     "color": "muted"
+    }
+   ],
+   "step": 72
+  },
+  {
+   "t": "text",
+   "x": 506,
+   "y": 138,
+   "text": "SYN: “xin mở kết nối”\nseq: số đầu client dùng để\nđánh số byte của mình",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 506,
+   "y": 210,
+   "text": "SYN-ACK: “được”, lb báo số đầu\nack = 1036785825 + 1:\nsố kế lb chờ (SYN tính 1 số)",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 506,
+   "y": 282,
+   "text": "ACK: “đã nhận”, ack thật là\n4193806968 + 1; tcpdump trừ\nsố đầu mỗi bên, in thành “1”",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 506,
+   "y": 394,
+   "text": "byte dữ liệu đầu tiên\nđi ở gói thứ 4",
+   "size": 15,
+   "color": "hot"
+  },
+  {
+   "t": "text",
+   "x": 506,
+   "y": 437,
+   "text": "seq 1:73 = byte 1 tới 72",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 506,
+   "y": 478,
+   "text": "ack 73: “đã nhận 72 byte,\nchờ byte thứ 73”",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 506,
+   "y": 678,
+   "text": "client: “tôi xong”",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 506,
+   "y": 750,
+   "text": "lb: “đã nhận, tôi cũng xong”",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 506,
+   "y": 822,
+   "text": "“đã nhận”, đóng hẳn",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 506,
+   "y": 562,
+   "text": "“đã nhận 325 byte”",
+   "size": 15,
+   "color": "muted"
+  }
+ ]
+}

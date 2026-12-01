@@ -1,0 +1,91 @@
+# "Mini internet" cho lab network.
+#
+#   client ── lan ── router ── internet ── dns-resolver, dns-auth, lb ── dc ── web1, web2
+#
+# Mỗi bài học zoom vào một chặng của cùng một request:  curl https://shop.lab
+#
+# Docker tự lấy địa chỉ .254 của mỗi mạng làm gateway phía máy host;
+# lab tự đặt route để client đi qua router của lab chứ không đi qua host.
+
+name: netlab
+
+x-node: &node
+  image: netlab/node:2
+  build: .
+  init: true
+  cap_add: [NET_ADMIN, NET_RAW]
+  volumes:
+    - ./nodes:/lab/nodes:ro
+    - ./bin:/lab/bin:ro            # công cụ của Phần 2: iface-of, app-mode, loadgen, pki-lab
+    - pki:/pki
+  environment:
+    PATH: /lab/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  restart: unless-stopped
+
+services:
+  client:
+    <<: *node
+    hostname: client
+    command: ["bash", "/lab/nodes/client.sh"]
+    networks:
+      lan: { ipv4_address: 10.10.1.10 }
+
+  router:
+    <<: *node
+    hostname: router
+    command: ["bash", "/lab/nodes/router.sh"]
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    networks:
+      lan: { ipv4_address: 10.10.1.1 }
+      internet: { ipv4_address: 203.0.113.10 }
+
+  dns-resolver:
+    <<: *node
+    hostname: dns-resolver
+    command: ["bash", "/lab/nodes/dns-resolver.sh"]
+    networks:
+      internet: { ipv4_address: 203.0.113.53 }
+
+  dns-auth:
+    <<: *node
+    hostname: dns-auth
+    command: ["bash", "/lab/nodes/dns-auth.sh"]
+    networks:
+      internet: { ipv4_address: 203.0.113.54 }
+
+  lb:
+    <<: *node
+    hostname: lb
+    command: ["bash", "/lab/nodes/lb.sh"]
+    networks:
+      internet: { ipv4_address: 203.0.113.80 }
+      dc: { ipv4_address: 10.20.0.2 }
+
+  web1:
+    <<: *node
+    hostname: web1
+    command: ["bash", "/lab/nodes/web.sh"]
+    networks:
+      dc: { ipv4_address: 10.20.0.11 }
+
+  web2:
+    <<: *node
+    hostname: web2
+    command: ["bash", "/lab/nodes/web.sh"]
+    networks:
+      dc: { ipv4_address: 10.20.0.12 }
+
+networks:
+  lan:
+    ipam:
+      config: [{ subnet: 10.10.1.0/24, gateway: 10.10.1.254 }]
+  internet:
+    ipam:
+      config: [{ subnet: 203.0.113.0/24, gateway: 203.0.113.254 }]
+  dc:
+    ipam:
+      config: [{ subnet: 10.20.0.0/24, gateway: 10.20.0.254 }]
+
+volumes:
+  pki:

@@ -1,0 +1,32 @@
+{
+  "_": "Người đọc: dev dùng HTTP hằng ngày, network mơ hồ (explainer). Sequence 3 bên, hai lần dig shop.lab cách nhau 5 giây. hot = câu hỏi đi ra; l4 = câu trả lời client nhận được (hai giá trị đổi: TTL, aa). Bỏ chi tiết NAT (resolver thấy 203.0.113.10).",
+  "strategy": "interaction",
+  "source": "../README.md",
+  "caption": "Lần hỏi đầu đi 2 chặng (client → resolver → dns-auth) và nhận TTL 60 có cờ aa; lần hỏi thứ hai 5 giây sau chỉ đi 1 chặng: resolver trả từ cache với TTL 55 và không có aa.",
+  "elements": [
+    {"t":"sequence","id":"s","x":0,"y":0,"gap":270,
+     "actors":[
+       {"id":"c","label":"client\n10.10.1.10\n(chạy dig)"},
+       {"id":"r","label":"dns-resolver\n203.0.113.53\n(hỏi dùm, nhớ)"},
+       {"id":"a","label":"dns-auth\n203.0.113.54\n(nguồn gốc)"}],
+     "messages":[
+       {"divider":"Lần 1 · dig shop.lab"},
+       {"from":"c","to":"r","text":"A? shop.lab","color":"hot"},
+       {"from":"r","self":true,"text":"cache trống"},
+       {"from":"r","to":"a","text":"A? shop.lab","color":"hot"},
+       {"from":"a","to":"r","text":"203.0.113.80 · TTL 60 · aa","dashed":true,"color":"l4"},
+       {"from":"r","self":true,"text":"nhớ vào cache 60 giây"},
+       {"from":"r","to":"c","text":"203.0.113.80 · TTL 60 · aa","dashed":true,"color":"l4"},
+       {"delay":"5 giây sau"},
+       {"divider":"Lần 2 · dig shop.lab"},
+       {"from":"c","to":"r","text":"A? shop.lab","color":"hot"},
+       {"from":"r","self":true,"text":"cache còn 55 giây"},
+       {"from":"r","to":"c","text":"203.0.113.80 · TTL 55 · không aa","dashed":true,"color":"l4"}
+     ]},
+    {"t":"text","x":605,"y":570,"text":"không ai hỏi dns-auth","size":15,"color":"muted","align":"right"},
+    {"t":"legend","x":0,"y":746,"dir":"x","gap":36,"items":[{"color":"hot","line":true,"text":"câu hỏi"},{"color":"l4","line":true,"dashed":true,"text":"câu trả lời"}]},
+    {"t":"text","x":0,"y":782,"text":"dig: lệnh hỏi DNS · A? shop.lab: hỏi IPv4 của tên shop.lab","size":15},
+    {"t":"text","x":0,"y":804,"text":"TTL: số giây resolver được nhớ câu trả lời (60 − 5 giây đã trôi = 55)","size":15},
+    {"t":"text","x":0,"y":826,"text":"aa: câu trả lời lấy mới từ nguồn gốc dns-auth, không phải từ cache","size":15}
+  ]
+}

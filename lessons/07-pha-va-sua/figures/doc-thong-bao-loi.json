@@ -1,0 +1,71 @@
+{
+  "_": "Người đọc: dev đã học bài 01-06. Compact, bảng tra. Hàng = 6 chặng theo thứ tự bản đồ (badge hot như hanh-trinh); cột = lỗi ngay (viền err liền: có ai đó trả lời 'không') và lỗi sau khi chờ (viền warn đứt: không ai trả lời). Đường kẻ hàng chạy qua mọi ô trừ dưới thẻ trải hai hàng, nên thẻ trải hai hàng = thông báo đó có thể chỉ một trong hai chặng. Thông báo curl giữ nguyên chữ, chỉ cắt bớt (…).",
+  "strategy": "knowledge-summary",
+  "source": "../README.md",
+  "caption": "Mỗi thông báo lỗi của curl chỉ thẳng vào một chặng trên bản đồ, và lỗi ngay lập tức (có ai đó trả lời “không”) khác lỗi phải chờ (không ai trả lời).",
+  "elements": [
+    {"t":"text","x":0,"y":-54,"text":"curl chỉ báo bước đầu tiên hỏng (nó hỏi DNS trước, rồi mới nối TCP), không báo\nnguyên nhân gốc: số ①–⑥ trong ghi chú là chặng cần kiểm tra.","size":15},
+    {"t":"text","x":6,"y":46,"text":"chặng","size":15},
+    {"t":"box","id":"h1","x":138,"y":0,"w":308,"h":72,"text":"lỗi NGAY LẬP TỨC\nai đó đã trả lời “không”","size":15,"color":"err","textColor":"ink"},
+    {"t":"box","id":"h2","x":460,"y":0,"w":256,"h":72,"text":"lỗi SAU KHI CHỜ\nkhông ai trả lời: gói bị vứt\n(số ms = thời hạn chờ đã đặt)","size":15,"color":"warn","dashed":true,"textColor":"ink"},
+
+    {"t":"line","points":[[0,80],[720,80]],"color":"line","weight":1},
+    {"t":"line","points":[[0,144],[132,144]],"color":"line","weight":1},
+    {"t":"line","points":[[452,144],[720,144]],"color":"line","weight":1},
+    {"t":"line","points":[[0,224],[720,224]],"color":"line","weight":1},
+    {"t":"line","points":[[0,332],[452,332]],"color":"line","weight":1},
+    {"t":"line","points":[[0,392],[720,392]],"color":"line","weight":1},
+    {"t":"line","points":[[0,516],[720,516]],"color":"line","weight":1},
+    {"t":"line","points":[[0,620],[720,620]],"color":"line","weight":1},
+    {"t":"line","points":[[452,80],[452,588]],"color":"line","weight":1,"dashed":true},
+
+    {"t":"badge","x":6,"y":97,"n":1,"color":"hot"},
+    {"t":"text","x":42,"y":102,"text":"IP / route","size":15},
+    {"t":"badge","x":6,"y":169,"n":2,"color":"hot"},
+    {"t":"text","x":42,"y":174,"text":"DNS","size":15},
+    {"t":"badge","x":6,"y":263,"n":3,"color":"hot"},
+    {"t":"text","x":42,"y":268,"text":"TCP","size":15},
+    {"t":"badge","x":6,"y":347,"n":4,"color":"hot"},
+    {"t":"text","x":42,"y":352,"text":"NAT","size":15},
+    {"t":"badge","x":6,"y":439,"n":5,"color":"hot"},
+    {"t":"text","x":42,"y":444,"text":"TLS / HTTP","size":15},
+    {"t":"badge","x":6,"y":538,"n":6,"color":"hot"},
+    {"t":"text","x":42,"y":543,"text":"lb → web","size":15},
+
+    {"t":"box","id":"a","x":138,"y":88,"w":308,"h":128,"color":"err"},
+    {"t":"text","x":148,"y":104,"text":"Could not resolve host: shop.lab\n(Could not contact DNS servers)","mono":true,"size":14},
+    {"t":"text","x":148,"y":150,"text":"hỏi DNS ② không được, vì kernel\nkhông có route ra ngoài ①","size":15,"color":"muted"},
+
+    {"t":"box","id":"b","x":460,"y":152,"w":256,"h":68,"color":"warn","dashed":true},
+    {"t":"text","x":470,"y":157,"text":"Resolving timed out\nafter 6003 milliseconds","mono":true,"size":14},
+    {"t":"text","x":470,"y":196,"text":"DNS không hồi âm (vd mất NAT ④)","size":15,"color":"muted"},
+
+    {"t":"box","id":"c","x":138,"y":232,"w":308,"h":92,"color":"err"},
+    {"t":"text","x":148,"y":238,"text":"Failed to connect … after 0 ms:\nCould not connect to server","mono":true,"size":14},
+    {"t":"text","x":148,"y":280,"text":"máy đích trả RST (cổng đóng, firewall\nREJECT), hoặc không có route ①","size":15,"color":"muted"},
+
+    {"t":"box","id":"d","x":460,"y":232,"w":256,"h":152,"color":"warn","dashed":true},
+    {"t":"text","x":470,"y":244,"text":"Connection timed out\nafter 3003 milliseconds","mono":true,"size":14},
+    {"t":"text","x":470,"y":283,"text":"(vd lệnh có --connect-timeout 3)","size":15,"color":"muted"},
+    {"t":"text","x":470,"y":314,"text":"không ai trả lời SYN: firewall\nDROP ③, hoặc mất NAT ④\n(gói đi được, không về được)","size":15,"color":"muted"},
+
+    {"t":"box","id":"e","x":138,"y":400,"w":308,"h":108,"color":"err"},
+    {"t":"text","x":148,"y":406,"text":"SSL certificate … unable to get","mono":true,"size":14},
+    {"t":"text","x":148,"y":425,"text":"local issuer certificate","mono":true,"size":14},
+    {"t":"text","x":366,"y":424,"text":"← thiếu CA","size":15,"color":"muted"},
+    {"t":"text","x":148,"y":446,"text":"SSL: no alternative certificate","mono":true,"size":14},
+    {"t":"text","x":148,"y":465,"text":"subject name matches …","mono":true,"size":14},
+    {"t":"text","x":366,"y":464,"text":"← sai tên","size":15,"color":"muted"},
+    {"t":"text","x":148,"y":485,"text":"curl từ chối chứng chỉ lb đưa","size":15,"color":"muted"},
+
+    {"t":"box","id":"f","x":138,"y":524,"w":308,"h":58,"color":"err"},
+    {"t":"text","x":148,"y":530,"text":"502 Bad Gateway","mono":true,"size":14},
+    {"t":"text","x":148,"y":552,"text":"backend từ chối hoặc trả lời sai","size":15,"color":"muted"},
+
+    {"t":"box","id":"g","x":460,"y":524,"w":256,"h":58,"color":"warn","dashed":true},
+    {"t":"text","x":470,"y":530,"text":"504 Gateway Time-out","mono":true,"size":14},
+    {"t":"text","x":470,"y":552,"text":"lb chờ backend quá 2 s","size":15,"color":"muted"},
+
+    {"t":"text","x":427,"y":592,"text":"502 và 504 đều là trang HTML do lb tự viết: chặng ①–⑤ vẫn tốt","size":15,"align":"center"}
+  ]
+}

@@ -1,0 +1,6 @@
+# Dùng ở bài 10: thu hẹp dải port tạm (ephemeral port) của client để thấy cạn port nhanh.
+# Áp dụng bằng: ./netlab do client-ports "40000 40009"   ·   bỏ: ./netlab reset
+services:
+  client:
+    sysctls:
+      net.ipv4.ip_local_port_range: "${CLIENT_PORTS:-32768 60999}"

@@ -1,0 +1,56 @@
+{
+  "_": "NAT trên router, dữ kiện từ tcpdump -i any và conntrack -L. Người đọc: dev, network còn mơ hồ. Mặt cắt: trên là phía mạng nhà (chân trong eth1), giữa là router, dưới là phía internet (chân ngoài eth0). Cột trái: gói SYN ra (1 rồi 2); cột phải: gói SYN-ACK về (3 rồi 4). Mỗi gói là 4 ô cùng x; ô bị đổi tô l4. Dòng conntrack vẽ thành hai dải ô cùng cột: nửa đầu giống hệt gói 1, nửa sau giống hệt gói 3 (= gói 2 đảo chiều). Bỏ mũi tên giữa (người xem đọc thành mũi tên hai đầu), thứ tự do badge 1-4 dẫn.",
+  "strategy": "mechanism",
+  "source": "../README.md",
+  "caption": "Cùng một gói SYN trước và sau khi qua router: chỉ ô IP nguồn đổi từ 10.10.1.10 thành 203.0.113.10 (port 54238 giữ nguyên); router ghi một dòng conntrack, nhờ đó gói trả lời được đổi đích về 10.10.1.10.",
+  "elements": [
+    {"t":"text","x":0,"y":0,"text":"Đi ra · gói SYN: đổi IP nguồn","size":17},
+    {"t":"text","x":370,"y":0,"text":"Đi về · gói SYN-ACK: đổi IP đích","size":17},
+
+    {"t":"text","x":0,"y":32,"text":"phía mạng nhà (chân trong eth1) · 10.10.1.10 là IP private: internet không gửi tới được","size":15},
+
+    {"t":"badge","x":6,"y":62,"n":1,"color":"hot"},
+    {"t":"text","x":42,"y":66,"text":"client gửi tới lb 203.0.113.80 (eth1 In)","size":15},
+    {"t":"cells","id":"p1","x":0,"y":122,"cw":0,"ch":40,"widths":[104,60,104,60],"size":15,
+     "labels":["10.10.1.10","54238","203.0.113.80","80"],
+     "index":["IP nguồn","port nguồn","IP đích","port đích"]},
+
+    {"t":"badge","x":376,"y":62,"n":4,"color":"hot"},
+    {"t":"text","x":412,"y":66,"text":"khớp sổ nên đích lấy từ nửa đầu (eth1 Out)","size":15},
+    {"t":"cells","id":"p4","x":370,"y":122,"cw":0,"ch":40,"widths":[104,60,104,60],"size":15,
+     "labels":["203.0.113.80","80","10.10.1.10","54238"],
+     "index":["IP nguồn","port nguồn","IP đích","port đích"],
+     "marks":{"2":{"color":"l4","fill":"l4"}}},
+
+    {"t":"box","ghost":true,"x":-10,"y":184,"w":718,"h":136,"fill":"soft"},
+    {"t":"text","x":0,"y":192,"text":"router · sổ conntrack (ghi lúc gói đi ra)","size":16},
+    {"t":"text","x":0,"y":222,"text":"nửa đầu = gói ①, chép nguyên","size":15,"color":"muted"},
+    {"t":"cells","id":"ct1","x":0,"y":246,"cw":0,"ch":40,"widths":[104,60,104,60],"size":15,"dashed":true,
+     "labels":["10.10.1.10","54238","203.0.113.80","80"]},
+    {"t":"text","x":370,"y":222,"text":"nửa sau = gói ② đảo chiều: gói về sẽ là","size":15,"color":"muted"},
+    {"t":"cells","id":"ct2","x":370,"y":246,"cw":0,"ch":40,"widths":[104,60,104,60],"size":15,"dashed":true,
+     "labels":["203.0.113.80","80","203.0.113.10","54238"]},
+
+    {"t":"arrow","points":[[298,164],[298,244]],"color":"muted","dashed":true,"weight":1},
+    {"t":"text","x":306,"y":196,"text":"chép lại","size":15,"color":"muted"},
+    {"t":"arrow","points":[[668,418],[668,288]],"color":"muted","dashed":true,"weight":1},
+    {"t":"text","x":658,"y":336,"text":"khớp cả 4 ô","size":15,"color":"muted","align":"right"},
+
+    {"t":"text","x":0,"y":334,"text":"phía internet (chân ngoài eth0) · 203.0.113.10 là IP public của router","size":15},
+
+    {"t":"badge","x":6,"y":362,"n":2,"color":"hot"},
+    {"t":"text","x":42,"y":366,"text":"rời router ra internet (eth0 Out)","size":15},
+    {"t":"cells","id":"p2","x":0,"y":420,"cw":0,"ch":40,"widths":[104,60,104,60],"size":15,
+     "labels":["203.0.113.10","54238","203.0.113.80","80"],
+     "index":["IP nguồn","port nguồn","IP đích","port đích"],
+     "marks":{"0":{"color":"l4","fill":"l4"}}},
+    {"t":"text","x":52,"y":470,"text":"IP của router","size":15,"color":"l4","align":"center"},
+    {"t":"span","x1":106,"x2":326,"y":474,"text":"giữ nguyên","size":15},
+
+    {"t":"badge","x":376,"y":362,"n":3,"color":"hot"},
+    {"t":"text","x":412,"y":366,"text":"lb trả lời, đảo nguồn/đích (eth0 In)","size":15},
+    {"t":"cells","id":"p3","x":370,"y":420,"cw":0,"ch":40,"widths":[104,60,104,60],"size":15,
+     "labels":["203.0.113.80","80","203.0.113.10","54238"],
+     "index":["IP nguồn","port nguồn","IP đích",""]}
+  ]
+}

@@ -1,0 +1,42 @@
+# Cảnh "Container bằng tay" (bài 15): tự làm lại những gì Docker làm sau `docker run -p 8080:80`.
+#
+#   hang-xom 10.60.0.20 ── LAN 10.60.0.0/24 ── host 10.60.0.10
+#                                                │  (bạn tự dựng bên trong host:)
+#                                                └─ br0 172.18.0.1 ── ctr1 172.18.0.2 · ctr2 172.18.0.3
+#
+# host chạy privileged để tạo được network namespace (`ip netns add`). Chỉ dùng cho lab.
+# Dùng: ./netlab scene container up | sh host | sh hang-xom | do <việc> | down
+
+name: scene-container
+
+x-node: &node
+  image: netlab/node:2
+  build: ../..                     # cùng image với lab chính (lab/Dockerfile)
+  init: true
+  volumes:
+    - ./nodes:/lab/nodes:ro
+    - ../../bin:/lab/bin:ro
+  environment:
+    PATH: /lab/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  restart: unless-stopped
+
+services:
+  host:
+    <<: *node
+    hostname: host
+    privileged: true
+    sysctls: { net.ipv4.ip_forward: "0" }   # Docker bật cái này lúc khởi động; ở đây bạn tự bật
+    command: ["bash", "/lab/nodes/host.sh"]
+    networks: { lan: { ipv4_address: 10.60.0.10 } }
+
+  hang-xom:
+    <<: *node
+    hostname: hang-xom
+    cap_add: [NET_ADMIN, NET_RAW]
+    command: ["bash", "/lab/nodes/hang-xom.sh"]
+    networks: { lan: { ipv4_address: 10.60.0.20 } }
+    # Cổng publish duy nhất của cảnh, chỉ để `do soi-docker` có một quy tắc DNAT thật mà xem.
+    ports: ["127.0.0.1:18080:80"]
+
+networks:
+  lan: { ipam: { config: [{ subnet: 10.60.0.0/24, gateway: 10.60.0.254 }] } }

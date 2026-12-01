@@ -1,0 +1,8 @@
+# môi trường Python cho công cụ vẽ hình
+.venv/
+__pycache__/
+
+# file cục bộ
+.DS_Store
+.kv/
+.claude/settings.local.json

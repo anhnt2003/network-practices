@@ -1,0 +1,41 @@
+{
+  "_": "Hai góc nhìn cùng một request, người quan sát ngồi ở router (tcpdump -A). Trái: cổng 80, mọi dòng đọc được (l4). Phải: cổng 443, Client Hello đi trước với shop.lab đọc được (l4), sau bắt tay mọi dòng thành byte mã hoá (gạch chéo), cao bằng đúng các dòng bên trái. l4 = router đọc được, cùng màu ở hai bên; hot = đường đi của request. IP luôn thấy: nói ở dòng cuối.",
+  "strategy": "mechanism",
+  "source": "../README.md",
+  "caption": "Cùng một request tới shop.lab, nhìn từ router: qua cổng 80 router đọc trọn GET / HTTP/1.1, Host, User-Agent; qua cổng 443 router chỉ đọc được đúng chữ shop.lab (SNI trong Client Hello), mọi thứ khác là byte mã hoá.",
+  "elements": [
+    {"t":"box","id":"client","x":0,"y":0,"w":150,"h":56,"text":"client\n10.10.1.10","size":16},
+    {"t":"box","id":"router","x":262,"y":0,"w":150,"h":56,"text":"router","size":17,"fill":"soft"},
+    {"t":"box","id":"lb","x":550,"y":0,"w":150,"h":56,"text":"lb · shop.lab\n203.0.113.80","size":16},
+    {"t":"arrow","from":"client","to":"router","color":"hot"},
+    {"t":"arrow","from":"router","to":"lb","color":"hot"},
+    {"t":"text","x":337,"y":64,"text":"tcpdump -A ở router: in IP, cổng và mọi byte đi qua thành chữ","align":"center","size":15,"color":"muted"},
+
+    {"t":"badge","x":6,"y":100,"n":1},
+    {"t":"text","x":42,"y":104,"text":"curl http://shop.lab · cổng 80","size":16},
+    {"t":"badge","x":406,"y":100,"n":2},
+    {"t":"text","x":442,"y":104,"text":"curl https://shop.lab · cổng 443","size":16},
+
+    {"t":"box","id":"noch","x":28,"y":168,"w":240,"h":36,"text":"không có Client Hello","size":15,"color":"muted","dashed":true,"sharp":true},
+    {"t":"text","x":28,"y":232,"text":"HTTP là chữ đọc được, không mã hoá:\nrouter in ra đúng những dòng\ncurl gửi đi (>) và nhận về (<)","size":15,"color":"muted"},
+
+    {"t":"text","x":430,"y":144,"text":"Client Hello: gói TLS đầu tiên","size":15},
+    {"t":"cells","id":"ch","x":430,"y":168,"cw":0,"ch":36,"widths":[75,120,75],"labels":["…","shop.lab","…"],"size":16,
+     "marks":{"0":{"color":"muted","dashed":true},"1":{"color":"l4","fill":"l4"},"2":{"color":"muted","dashed":true}}},
+    {"t":"text","x":430,"y":212,"text":"↑ SNI: tên trang client muốn gặp\n(lb phục vụ nhiều trang trên một IP).\nGửi lúc chưa có khoá → không mã hoá.\nSau đó mọi thứ đi trong đường hầm ↓","size":15,"color":"muted"},
+
+    {"t":"cells","id":"L","x":28,"y":306,"cw":240,"ch":34,"dir":"col","size":16,
+     "labels":["GET / HTTP/1.1","Host: shop.lab","User-Agent: curl/8.23.0","Accept: */*","HTTP/1.1 200 OK","Xin chào từ web…"],
+     "index":[">",">",">",">","<","<"],
+     "marks":{"0":{"color":"l4","fill":"l4"},"1":{"color":"l4","fill":"l4"},"2":{"color":"l4","fill":"l4"},"3":{"color":"l4","fill":"l4"},"4":{"color":"l4","fill":"l4"},"5":{"color":"l4","fill":"l4"}}},
+
+    {"t":"cells","id":"R","x":430,"y":306,"cw":270,"ch":0,"dir":"col","widths":[136,68],"size":16,
+     "labels":["byte mã hoá\n(4 dòng request)","byte mã hoá\n(response)"],
+     "marks":{"0":{"color":"muted","fill":"l2","fillStyle":"hachure","textColor":"ink"},"1":{"color":"muted","fill":"l2","fillStyle":"hachure","textColor":"ink"}}},
+
+    {"t":"text","x":28,"y":522,"text":"router đọc được hết nội dung","size":16},
+    {"t":"text","x":430,"y":522,"text":"chữ đọc được duy nhất: shop.lab","size":16},
+
+    {"t":"text","x":0,"y":566,"text":"Cổng nào router cũng thấy IP đích 203.0.113.80.\nHTTPS giấu đường dẫn, header, nội dung; tên shop.lab vẫn lộ.","size":16}
+  ]
+}

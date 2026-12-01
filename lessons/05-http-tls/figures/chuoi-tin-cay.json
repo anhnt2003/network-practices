@@ -1,0 +1,47 @@
+{
+  "_": "Thang kiểm tra của curl: ① đọc chứng chỉ lb gửi, lần lên người ký (issuer); ② người ký có trong trust store không (curl soát chữ ký bằng khoá của CA đó); ③ tên gọi có trong SAN không. Mỗi 'không' rẽ phải ra đúng lỗi curl thật (err); qua hết thì verified (node). l4 = trường curl đang kiểm (issuer, SAN).",
+  "strategy": "process-flow",
+  "source": "../README.md",
+  "caption": "curl kiểm chứng chỉ shop.lab bằng cách lần lên người ký NetLab Root CA: CA đó có trong danh sách tin cậy (--cacert /pki/ca.crt) thì đi tiếp, không có thì lỗi 60 unable to get local issuer certificate; gọi bằng IP 203.0.113.80 thì sai tên dù CA đúng.",
+  "elements": [
+    {"t":"badge","x":6,"y":30,"n":1},
+    {"t":"table","id":"cert","x":40,"y":28,"cols":[78,262,120],"rh":34,"size":16,
+     "title":"chứng chỉ lb gửi cho curl",
+     "head":["trường","giá trị","nghĩa"],
+     "rows":[["subject","CN=shop.lab","của ai"],
+             ["issuer","CN=NetLab Root CA","ai ký"],
+             ["SAN","DNS:shop.lab, DNS:www.shop.lab","tên dùng được"],
+             ["hạn tới","Mar 4 2029","còn hạn: OK"]],
+     "marks":{"1,1":{"fill":"l4"},"2,1":{"fill":"l4"},
+              "0,2":{"textColor":"muted"},"1,2":{"textColor":"muted"},"2,2":{"textColor":"muted"},"3,2":{"textColor":"muted"}}},
+    {"t":"text","x":512,"y":28,"text":"chứng chỉ: giấy ghi \"khoá\nnày của shop.lab\", có chữ\nký của một CA (người ký).\nAi cũng tự tạo được giấy,\nnhưng chữ ký thì không giả\nđược: curl soát chữ ký bằng\nkhoá của CA mà nó tin.","size":15,"color":"muted"},
+
+    {"t":"arrow","points":[[70,200],[70,250]],"text":"lên người ký","labelDx":56,"labelDy":0},
+
+    {"t":"badge","x":6,"y":254,"n":2},
+    {"t":"box","id":"q2","x":40,"y":254,"w":250,"h":60,"text":"NetLab Root CA có trong\ndanh sách tin cậy?","size":16,"color":"l4"},
+    {"t":"text","x":86,"y":322,"text":"trust store: danh sách CA máy tin\n(sẵn có Let's Encrypt, DigiCert…)\n→ lấy khoá của CA đó soát chữ ký","size":15,"color":"muted"},
+
+    {"t":"code","id":"e1","x":352,"y":254,"size":14,"color":"err","title":"curl https://shop.lab",
+     "text":"curl: (60) SSL certificate OpenSSL\nverify result: unable to get local\nissuer certificate (20)"},
+    {"t":"arrow","from":"q2","to":"e1","fromSide":"right","toSide":"left","toAt":0.28,"color":"err","dashed":true,"text":"không","labelDy":-14},
+    {"t":"text","x":352,"y":368,"text":"client chưa tin NetLab Root CA:\ncurl dừng, chưa gửi GET nào","size":15,"color":"muted"},
+
+    {"t":"arrow","from":"q2","to":"q3","fromSide":"bottom","fromAt":0.12,"toSide":"top","toAt":0.12,"text":"có: dùng --cacert /pki/ca.crt\n(file chứa NetLab Root CA)","labelAt":0.8,"labelDx":132,"labelDy":0},
+
+    {"t":"badge","x":6,"y":454,"n":3},
+    {"t":"box","id":"q3","x":40,"y":454,"w":250,"h":60,"text":"Tên bạn gọi có\ntrong SAN không?","size":16,"color":"l4"},
+    {"t":"text","x":86,"y":522,"text":"SAN: shop.lab, www.shop.lab","size":15,"color":"muted"},
+
+    {"t":"code","id":"e2","x":352,"y":454,"size":14,"color":"err","title":"curl --cacert … https://203.0.113.80",
+     "text":"curl: (60) SSL: no alternative\ncertificate subject name matches\ntarget IPv4 address '203.0.113.80'"},
+    {"t":"arrow","from":"q3","to":"e2","fromSide":"right","toSide":"left","toAt":0.28,"color":"err","dashed":true,"text":"không","labelDy":-14},
+    {"t":"text","x":352,"y":568,"text":"CA đúng, nhưng 203.0.113.80 không có\ntrong SAN: chứng chỉ gắn với tên","size":15,"color":"muted"},
+
+    {"t":"arrow","from":"q3","to":"ok","fromSide":"bottom","fromAt":0.12,"toSide":"top","toAt":0.07,"color":"node","text":"có: tên khớp","labelAt":0.5,"labelDx":64,"labelDy":0},
+
+    {"t":"code","id":"ok","x":40,"y":624,"size":14,"color":"node","title":"curl -v --cacert /pki/ca.crt https://shop.lab",
+     "text":"* subjectAltName: \"shop.lab\"\n    matches cert's \"shop.lab\"\n* SSL certificate verified via OpenSSL.\n> GET / HTTP/1.1\n< HTTP/1.1 200 OK"},
+    {"t":"text","x":500,"y":636,"text":"chứng chỉ ai cũng chép được,\nnên lb còn chứng minh nó giữ\nkhoá bí mật đi cặp (CERT\nverify). Xong hết curl mới\ngửi GET, trong đường hầm\nmã hoá.","size":15,"color":"muted"}
+  ]
+}

@@ -1,0 +1,7 @@
+#!/bin/sh
+# app-mode ok|error|slow|shed : đổi hành vi của app (cổng 8080) trên máy web hiện tại.
+#   ok     trả lời bình thường
+#   error  mọi request /api/* trả 500 (backend hỏng nhưng vẫn nhận kết nối)
+#   slow   mọi request /api/* chậm thêm 3 giây
+#   shed   load shedding: hàng đợi dài quá thì trả 503 ngay (bài 12)
+echo "${1:?Dùng: app-mode ok|error|slow|shed}" > /tmp/app-mode && echo "app trên $(hostname): chế độ $1"

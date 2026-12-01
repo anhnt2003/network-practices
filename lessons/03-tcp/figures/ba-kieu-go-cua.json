@@ -1,0 +1,439 @@
+{
+ "_": "Ba kết quả của cùng một gói SYN, trên cùng một trục thời gian: 1 giây = 185 đơn vị, gốc x = 80. Mỗi khối có làn client (trên) và làn lb (dưới); khối bị chặn có thêm làn router (tường DROP). Độ dài thanh chờ = thời gian curl phải chờ. SYN gửi lại mỗi giây (đo trong lab: tcp_syn_linear_timeouts=4, SYN lúc 0s, 1s, 2s, 3s, 4s, 5s rồi mới giãn gấp đôi); curl bỏ cuộc ở 3003 ms nên hình vẽ 3 SYN.",
+ "strategy": "mechanism",
+ "source": "../README.md",
+ "caption": "Cùng một gói SYN cho ba kết quả: cổng mở trả SYN-ACK ngay, cổng đóng trả RST ngay (curl lỗi sau 0 ms), cổng bị chặn thì không ai trả lời, client gửi lại SYN và curl chờ hết 3 giây.",
+ "elements": [
+  {
+   "t": "text",
+   "x": 0,
+   "y": 0,
+   "text": "Cổng mở · 203.0.113.80:80 (nginx đang nghe)",
+   "size": 16
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 36,
+   "text": "client",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     80,
+     46
+    ],
+    [
+     690,
+     46
+    ]
+   ],
+   "color": "line",
+   "weight": 1
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 96,
+   "text": "lb",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     80,
+     106
+    ],
+    [
+     690,
+     106
+    ]
+   ],
+   "color": "line",
+   "weight": 1
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     82,
+     48
+    ],
+    [
+     98,
+     104
+    ]
+   ]
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     108,
+     104
+    ],
+    [
+     124,
+     48
+    ]
+   ],
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 138,
+   "y": 66,
+   "text": "SYN đi, SYN-ACK (“được”) về ngay",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "check",
+   "x": 374,
+   "y": 62
+  },
+  {
+   "t": "text",
+   "x": 410,
+   "y": 64,
+   "text": "kết nối được",
+   "size": 16,
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 140,
+   "text": "Cổng đóng · 203.0.113.80:8080 (không ai nghe)",
+   "size": 16
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 176,
+   "text": "client",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     80,
+     186
+    ],
+    [
+     690,
+     186
+    ]
+   ],
+   "color": "line",
+   "weight": 1
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 236,
+   "text": "lb",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     80,
+     246
+    ],
+    [
+     690,
+     246
+    ]
+   ],
+   "color": "line",
+   "weight": 1
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     82,
+     188
+    ],
+    [
+     98,
+     244
+    ]
+   ]
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     108,
+     244
+    ],
+    [
+     124,
+     188
+    ]
+   ],
+   "color": "err"
+  },
+  {
+   "t": "text",
+   "x": 138,
+   "y": 206,
+   "text": "SYN đi, RST (“không ai nghe”) về ngay",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "cross",
+   "x": 392,
+   "y": 204
+  },
+  {
+   "t": "text",
+   "x": 428,
+   "y": 204,
+   "text": "bị từ chối (refused) sau 0 ms",
+   "size": 16,
+   "color": "err"
+  },
+  {
+   "t": "text",
+   "x": 80,
+   "y": 258,
+   "text": "curl: (7) Failed to connect to shop.lab:8080 after 0 ms:\n          Could not connect to server",
+   "mono": true,
+   "size": 14,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 324,
+   "text": "Cổng bị chặn · 203.0.113.80:443 (router lặng lẽ vứt gói: DROP)",
+   "size": 16
+  },
+  {
+   "t": "span",
+   "x1": 80,
+   "x2": 265,
+   "y": 380,
+   "text": "1s",
+   "side": "above",
+   "size": 15
+  },
+  {
+   "t": "span",
+   "x1": 265,
+   "x2": 450,
+   "y": 380,
+   "text": "1s",
+   "side": "above",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 392,
+   "text": "client",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "box",
+   "id": "wait",
+   "x": 80,
+   "y": 386,
+   "w": 556,
+   "h": 32,
+   "sharp": true,
+   "color": "warn",
+   "fill": "warn",
+   "fillStyle": "hachure",
+   "text": "curl chờ… không có gì quay về",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 454,
+   "text": "router",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     80,
+     464
+    ],
+    [
+     690,
+     464
+    ]
+   ],
+   "color": "err",
+   "dashed": true,
+   "weight": 2
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     82,
+     420
+    ],
+    [
+     92,
+     460
+    ]
+   ]
+  },
+  {
+   "t": "cross",
+   "x": 84,
+   "y": 456,
+   "size": 16
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     267,
+     420
+    ],
+    [
+     277,
+     460
+    ]
+   ]
+  },
+  {
+   "t": "cross",
+   "x": 269,
+   "y": 456,
+   "size": 16
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     452,
+     420
+    ],
+    [
+     462,
+     460
+    ]
+   ]
+  },
+  {
+   "t": "cross",
+   "x": 454,
+   "y": 456,
+   "size": 16
+  },
+  {
+   "t": "text",
+   "x": 110,
+   "y": 428,
+   "text": "SYN",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 295,
+   "y": 428,
+   "text": "gửi lại lần 1",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 480,
+   "y": 428,
+   "text": "gửi lại lần 2",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 504,
+   "text": "lb",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     80,
+     514
+    ],
+    [
+     690,
+     514
+    ]
+   ],
+   "color": "line",
+   "weight": 1
+  },
+  {
+   "t": "text",
+   "x": 110,
+   "y": 484,
+   "text": "lb không nhận được gói nào",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "span",
+   "x1": 80,
+   "x2": 636,
+   "y": 536,
+   "text": "curl chờ 3003 ms rồi bỏ cuộc (--connect-timeout 3)",
+   "color": "err",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 80,
+   "y": 574,
+   "text": "curl: (28) Connection timed out after 3003 milliseconds",
+   "mono": true,
+   "size": 14,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 80,
+   "y": 600,
+   "text": "không có --connect-timeout: SYN gửi lại mỗi giây rồi giãn dần, curl chờ 134 giây",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "axis",
+   "x": 80,
+   "y": 648,
+   "length": 600,
+   "gap": 185,
+   "ticks": [
+    "0s",
+    "1s",
+    "2s",
+    "3s"
+   ],
+   "label": "t"
+  }
+ ]
+}

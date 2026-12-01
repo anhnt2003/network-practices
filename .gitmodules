@@ -1,0 +1,3 @@
+[submodule "tools/drawing-excalidraw-figures"]
+	path = tools/drawing-excalidraw-figures
+	url = https://github.com/nv-minh/drawing-excalidraw-figures.git

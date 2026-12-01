@@ -1,0 +1,32 @@
+{
+  "_": "Người đọc: dev dùng HTTP hằng ngày, network mơ hồ (explainer). ① hai đích thật ② bảng route 2 dòng (thứ tự dòng đổi cho dễ đọc; kernel chọn dòng khớp nhất, default là dòng dự phòng) ③ output thật của ip route get. node = gửi thẳng, hot = gửi cho router, l4 = phần khu phố 10.10.1 như hình ip-va-subnet.",
+  "strategy": "mechanism",
+  "source": "../README.md",
+  "caption": "Kernel tra bảng định tuyến 2 dòng: 10.10.1.1 khớp dòng 10.10.1.0/24 nên gửi thẳng ra eth0; 203.0.113.80 chỉ khớp dòng default nên gửi cho gateway 10.10.1.1.",
+  "elements": [
+    {"t":"badge","x":6,"y":0,"n":1},
+    {"t":"text","x":42,"y":4,"text":"đích","size":16},
+    {"t":"badge","x":190,"y":0,"n":2},
+    {"t":"text","x":226,"y":4,"text":"kernel tra bảng định tuyến của client (ip route)","size":16},
+
+    {"t":"table","id":"t","x":190,"y":44,"cols":[165,175,125],"rh":58,
+     "head":["đích thuộc","gửi cho","ra card (dev)"],
+     "rows":[["10.10.1.0/24\n(3 ô đầu 10.10.1)","thẳng tới đích","eth0\n(card mạng)"],
+             ["default\n(mọi đích khác)","10.10.1.1\n(gateway = router)","eth0"]],
+     "marks":{"0,1":{"fill":"node","textColor":"ink"},"1,1":{"fill":"hot","textColor":"ink"}}},
+
+    {"t":"box","id":"d1","x":0,"y":109,"w":130,"h":44,"text":"10.10.1.1","size":16},
+    {"t":"box","id":"d2","x":0,"y":167,"w":130,"h":44,"text":"203.0.113.80","size":16},
+    {"t":"arrow","from":"d1","to":"t.0.0","color":"node","text":"khớp","labelDy":-14},
+    {"t":"arrow","from":"d2","to":"t.1.0","color":"hot","text":"khớp","labelDy":-14},
+
+    {"t":"badge","x":6,"y":256,"n":3},
+    {"t":"text","x":42,"y":260,"text":"kernel trả lời: ip route get <đích>","size":16},
+    {"t":"code","id":"outA","x":0,"y":292,"size":14,
+     "text":"$ ip route get 10.10.1.1\n10.10.1.1 dev eth0 src 10.10.1.10"},
+    {"t":"note","x":384,"y":300,"text":"không có via\n→ gửi thẳng","to":"outA","toSide":"right","toAt":0.68,"color":"node"},
+    {"t":"code","id":"outB","x":0,"y":364,"size":14,
+     "text":"$ ip route get 203.0.113.80\n203.0.113.80 via 10.10.1.1 dev eth0 src 10.10.1.10"},
+    {"t":"note","x":548,"y":372,"text":"via 10.10.1.1\n→ gửi cho router","to":"outB","toSide":"right","toAt":0.68,"color":"hot"}
+  ]
+}

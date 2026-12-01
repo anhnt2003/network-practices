@@ -1,0 +1,502 @@
+{
+ "_": "Người đọc: dev đã học bài 03 (SYN/ACK/FIN/RST), 06 (lb tự mở kết nối tới backend), 10 (pool/keep-alive dùng lại kết nối). Chưa biết: mỗi đầu có đồng hồ idle riêng, pool chỉ biết FIN khi đọc socket. Thang: 1 s = 70 đơn vị, gốc x = 110. Mỗi khối: làn pool (trên lb) và làn app (web1:8080); hai đồng hồ idle là hai thanh l4 nằm ngoài dải giữa hai làn (thanh pool ở trên, thanh app ở dưới), gói tin là mũi tên chữ V trong dải. Khối trên: tcpdump của pool-client --gap 7 --pool-idle 60 (FIN 5.00s, ACK 5.05s, P. và R lúc 7.00s). Khối dưới: pool-client --gap 6 --pool-idle 4 (lab chạy gap 6 cho bước này, nên request 2 ở 6 s). Không vẽ cổng 47926 trong brief vì tcpdump ghi 45468.",
+ "strategy": "mechanism",
+ "source": "../README.md",
+ "caption": "Trên cùng một kết nối, app tự đóng (FIN) lúc 5.00s vì keep-alive 5 s, nhưng pool vẫn giữ tới 60 s nên gửi request 2 lúc 7.00s vào kết nối đã chết: app trả RST, client nhận RemoteDisconnected (sau ALB là 502). Khi pool bỏ kết nối idle sau 4 s, trước app, request 2 đi trên kết nối mới và nhận 200.",
+ "elements": [
+  {
+   "t": "text",
+   "x": 0,
+   "y": 0,
+   "text": "Một kết nối keep-alive, hai đầu, hai đồng hồ idle",
+   "size": 17
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 28,
+   "text": "Idle = kết nối đang rảnh, không có request nào. Mỗi đầu tự đếm thời gian idle của mình,\nhết hạn thì tự bỏ kết nối mà không hỏi đầu kia.",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 72,
+   "text": "Lab: pool-client (giả lập connection pool) trên lb 10.20.0.2:45468 → app trên web1 10.20.0.11:8080",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 118,
+   "text": "Lệch chiều sai: pool giữ 60 s, app chỉ giữ 5 s",
+   "size": 16
+  },
+  {
+   "t": "text",
+   "x": 718,
+   "y": 120,
+   "text": "mũi tên ↓ pool gửi · ↑ app gửi",
+   "size": 15,
+   "color": "muted",
+   "align": "right"
+  },
+  {
+   "t": "box",
+   "id": "aPool",
+   "x": 110,
+   "y": 146,
+   "w": 590,
+   "h": 32,
+   "sharp": true,
+   "color": "l4",
+   "fill": "l4",
+   "fillStyle": "hachure",
+   "size": 15,
+   "text": "pool: dùng lại kết nối nếu idle chưa tới 60 s (thanh còn kéo dài tới 60 s)",
+   "textColor": "ink"
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 152,
+   "text": "pool (lb)",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     110,
+     186
+    ],
+    [
+     710,
+     186
+    ]
+   ],
+   "color": "line",
+   "weight": 1
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 282,
+   "text": "app (web1)",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     110,
+     266
+    ],
+    [
+     710,
+     266
+    ]
+   ],
+   "color": "line",
+   "weight": 1
+  },
+  {
+   "t": "box",
+   "id": "aApp",
+   "x": 110,
+   "y": 276,
+   "w": 350,
+   "h": 32,
+   "sharp": true,
+   "color": "l4",
+   "fill": "l4",
+   "fillStyle": "hachure",
+   "size": 15,
+   "text": "app: keep-alive 5 s, hết là tự đóng",
+   "textColor": "ink"
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     112,
+     188
+    ],
+    [
+     115,
+     264
+    ]
+   ]
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     121,
+     264
+    ],
+    [
+     124,
+     188
+    ]
+   ],
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 134,
+   "y": 214,
+   "text": "request 1 → 200",
+   "size": 15
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     458,
+     264
+    ],
+    [
+     462,
+     188
+    ]
+   ]
+  },
+  {
+   "t": "text",
+   "x": 452,
+   "y": 202,
+   "text": "FIN",
+   "size": 16,
+   "align": "right"
+  },
+  {
+   "t": "text",
+   "x": 452,
+   "y": 224,
+   "text": "5.00s",
+   "size": 15,
+   "color": "muted",
+   "align": "right"
+  },
+  {
+   "t": "box",
+   "ghost": true,
+   "x": 476,
+   "y": 190,
+   "w": 116,
+   "h": 72,
+   "fill": "err",
+   "size": 15,
+   "text": "kết nối đã chết,\npool không biết",
+   "textColor": "ink"
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     594,
+     188
+    ],
+    [
+     597,
+     264
+    ]
+   ]
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     603,
+     264
+    ],
+    [
+     606,
+     188
+    ]
+   ],
+   "color": "err"
+  },
+  {
+   "t": "text",
+   "x": 628,
+   "y": 196,
+   "text": "request 2",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 628,
+   "y": 216,
+   "text": "7.00s",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 628,
+   "y": 238,
+   "text": "RST: từ chối",
+   "size": 16,
+   "color": "err"
+  },
+  {
+   "t": "axis",
+   "x": 110,
+   "y": 320,
+   "length": 600,
+   "gap": 70,
+   "ticks": [
+    "0s",
+    "1s",
+    "2s",
+    "3s",
+    "4s",
+    "5s",
+    "6s",
+    "7s",
+    "8s"
+   ]
+  },
+  {
+   "t": "text",
+   "x": 110,
+   "y": 356,
+   "text": "5.05s: FIN đã tới máy lb (hệ điều hành đã nhận), nhưng pool không được báo: nó chỉ đọc\nkết nối khi có request mới, nên vẫn gửi request 2 vào đó. App đã đóng kết nối này,\nnên trả RST (“kết nối này không còn”).",
+   "size": 15
+  },
+  {
+   "t": "cross",
+   "x": 110,
+   "y": 430,
+   "size": 18
+  },
+  {
+   "t": "text",
+   "x": 140,
+   "y": 430,
+   "text": "#2 GET /api/ (DÙNG LẠI, đã idle 7.0s) -> LỖI RemoteDisconnected",
+   "mono": true,
+   "size": 14,
+   "color": "err"
+  },
+  {
+   "t": "text",
+   "x": 140,
+   "y": 454,
+   "text": "RST làm request 2 lỗi (Node: ECONNRESET); nếu pool là ALB, người dùng nhận 502.",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 502,
+   "text": "Sửa đúng chiều: pool bỏ kết nối idle sau 4 s, trước 5 s của app",
+   "size": 16
+  },
+  {
+   "t": "box",
+   "id": "bPool",
+   "x": 110,
+   "y": 530,
+   "w": 280,
+   "h": 32,
+   "sharp": true,
+   "color": "l4",
+   "fill": "l4",
+   "fillStyle": "hachure",
+   "size": 15,
+   "text": "pool: idle quá 4 s là bỏ",
+   "textColor": "ink"
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 536,
+   "text": "pool (lb)",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     110,
+     570
+    ],
+    [
+     710,
+     570
+    ]
+   ],
+   "color": "line",
+   "weight": 1
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 666,
+   "text": "app (web1)",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     110,
+     650
+    ],
+    [
+     710,
+     650
+    ]
+   ],
+   "color": "line",
+   "weight": 1
+  },
+  {
+   "t": "box",
+   "id": "bApp",
+   "x": 110,
+   "y": 660,
+   "w": 350,
+   "h": 32,
+   "sharp": true,
+   "color": "l4",
+   "fill": "l4",
+   "fillStyle": "hachure",
+   "size": 15,
+   "text": "app: keep-alive 5 s, hết là tự đóng",
+   "textColor": "ink"
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     112,
+     572
+    ],
+    [
+     115,
+     648
+    ]
+   ]
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     121,
+     648
+    ],
+    [
+     124,
+     572
+    ]
+   ],
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 134,
+   "y": 598,
+   "text": "request 1 → 200",
+   "size": 15
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     524,
+     572
+    ],
+    [
+     527,
+     648
+    ]
+   ]
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     533,
+     648
+    ],
+    [
+     536,
+     572
+    ]
+   ],
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 558,
+   "y": 582,
+   "text": "request 2",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 558,
+   "y": 602,
+   "text": "kết nối MỚI",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 558,
+   "y": 624,
+   "text": "200",
+   "size": 16,
+   "color": "node"
+  },
+  {
+   "t": "axis",
+   "x": 110,
+   "y": 704,
+   "length": 600,
+   "gap": 70,
+   "ticks": [
+    "0s",
+    "1s",
+    "2s",
+    "3s",
+    "4s",
+    "5s",
+    "6s",
+    "7s",
+    "8s"
+   ]
+  },
+  {
+   "t": "check",
+   "x": 110,
+   "y": 740,
+   "size": 18
+  },
+  {
+   "t": "text",
+   "x": 140,
+   "y": 740,
+   "text": "#2 (kết nối MỚI) (pool bỏ kết nối cũ vì idle 6.0s > 4s)-> 200",
+   "mono": true,
+   "size": 14,
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 788,
+   "text": "Quy tắc: bên dùng lại kết nối (pool, LB) phải bỏ nó trước bên đóng nó (app).\nNgoài đời: ALB giữ 60 s, Node.js (tới bản 26) mặc định keepAliveTimeout = 5 s:\nđúng như khối trên, nên thỉnh thoảng ALB trả 502.",
+   "size": 15
+  }
+ ]
+}

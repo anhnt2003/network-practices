@@ -1,0 +1,169 @@
+#!/usr/bin/env bash
+# netlab - điều khiển "mini internet" của lab network.
+# Chạy ./netlab help để xem các lệnh.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT/lab"
+
+NODES="client router dns-resolver dns-auth lb web1 web2"
+
+c_ok=$'\e[32m'; c_err=$'\e[31m'; c_dim=$'\e[2m'; c_b=$'\e[1m'; c_0=$'\e[0m'
+
+dc()   { docker compose "$@"; }
+ex()   { docker compose exec -T "$@"; }
+
+usage() {
+  cat <<EOF
+${c_b}netlab${c_0} - mini internet để học network
+
+  ${c_b}./netlab up${c_0}              dựng lab (lần đầu sẽ build image, ~1 phút)
+  ${c_b}./netlab sh [máy]${c_0}        mở shell trong một máy (mặc định: client)
+  ${c_b}./netlab map${c_0}             in bản đồ lab: máy nào, IP nào, cắm mạng nào
+  ${c_b}./netlab check${c_0}           kiểm tra nhanh từng chặng của: curl https://shop.lab
+  ${c_b}./netlab logs <máy>${c_0}      xem log (dns-resolver, dns-auth, lb, web1... ghi lại mọi request)
+  ${c_b}./netlab stop|start <máy>${c_0} tắt / bật một máy (vd: ./netlab stop web2)
+  ${c_b}./netlab break <1-6>${c_0}     gây một sự cố bí ẩn (bài 07 - Phá & sửa)
+  ${c_b}./netlab reset${c_0}           đưa lab về trạng thái sạch (xoá mọi sự cố)
+  ${c_b}./netlab down${c_0}            tắt lab
+  ${c_b}./netlab restart <máy>${c_0}   khởi động lại một máy (xoá hàng đợi, bộ đếm của app)
+  ${c_b}./netlab do <việc>${c_0}       việc dựng sẵn cho Phần 2 (chạy ./netlab do để xem danh sách)
+
+  ${c_b}./netlab scene <cảnh> up|down|sh [máy]|logs <máy>|do <việc>|reset${c_0}
+                           cảnh riêng: bgp (bài 08), dns (bài 09), container (bài 15)
+
+  ${c_b}./netlab docs${c_0}            mở trang bài học ở http://localhost:8000
+  ${c_b}./netlab figures${c_0}         render lại toàn bộ hình minh hoạ (cần cài tools, xem README)
+
+Máy trong lab: ${NODES}
+EOF
+}
+
+map() {
+  cat <<'EOF'
+
+   mạng nhà (lan)              "internet"                       datacenter của shop (dc)
+   10.10.1.0/24                203.0.113.0/24                   10.20.0.0/24
+
+  ┌──────────┐            ┌──────────────┐  ┌─────────────┐
+  │  client  │            │ dns-resolver │  │  dns-auth   │
+  │10.10.1.10│            │203.0.113.53  │  │203.0.113.54 │
+  └────┬─────┘            └──────┬───────┘  └──────┬──────┘
+       │                         │                 │
+  ─────┴────── lan ──┐   ────────┴──── internet ───┴──────┬──────
+                     │                                    │
+               ┌─────┴──────┐                       ┌─────┴──────┐        ┌────────────┐
+               │   router   │                       │     lb     │── dc ──│ web1  .11  │
+               │ 10.10.1.1  │── internet ──         │203.0.113.80│        │ web2  .12  │
+               │203.0.113.10│   (NAT ra ngoài)      │ 10.20.0.2  │        └────────────┘
+               └────────────┘                       └────────────┘
+
+  shop.lab  ──DNS──▶  203.0.113.80 (lb)  ──chia tải──▶  web1 / web2
+EOF
+  if dc ps -q >/dev/null 2>&1 && [ -n "$(dc ps -q 2>/dev/null)" ]; then
+    echo; echo "${c_dim}IP thực tế đang chạy:${c_0}"
+    for n in $NODES; do
+      ips=$(ex "$n" ip -4 -o addr show scope global 2>/dev/null | awk '{print $2"="$4}' | tr '\n' ' ' || true)
+      printf "  %-13s %s\n" "$n" "${ips:-${c_err}(không chạy)${c_0}}"
+    done
+  fi
+}
+
+step() { # step "mô tả" lệnh...
+  local desc="$1"; shift
+  if out=$("$@" 2>&1); then
+    printf "  ${c_ok}✓${c_0} %s%*s ${c_dim}%s${c_0}\n" "$desc" $((46 - ${#desc})) "" "$(echo "$out" | head -1)"
+  else
+    printf "  ${c_err}✗${c_0} %s%*s ${c_err}%s${c_0}\n" "$desc" $((46 - ${#desc})) "" "$(echo "$out" | tail -1)"
+    FAILED=1
+  fi
+}
+
+check() {
+  FAILED=0
+  echo "${c_b}Hành trình của: curl https://shop.lab${c_0} (chạy từ client)"
+  step "01 client có default route qua router"   ex client sh -c 'ip route | grep -q "^default via 10.10.1.1" && ip route | grep ^default'
+  step "01 ping được router (cùng mạng lan)"     ex client sh -c 'ping -c1 -W1 10.10.1.1 >/dev/null && echo 10.10.1.1 trả lời'
+  step "02 DNS: shop.lab -> IP"                  ex client sh -c 'ip=$(dig +short +time=2 +tries=1 shop.lab); [ "$ip" = 203.0.113.80 ] && echo "shop.lab = $ip" || { echo "nhận được: ${ip:-<trống>}"; false; }'
+  step "03 TCP: mở được kết nối tới cổng 443"     ex client sh -c 'nc -z -w2 203.0.113.80 443 && echo "203.0.113.80:443 mở"'
+  step "04 NAT: router đổi IP nguồn ra ngoài"     ex router sh -c 'iptables -t nat -S POSTROUTING | grep -q MASQUERADE && echo "MASQUERADE 10.10.1.0/24"'
+  step "05 TLS + HTTP: tải được trang"            ex client sh -c 'out=$(curl -sS --max-time 5 --cacert /pki/ca.crt https://shop.lab) && echo "$out" | head -1'
+  step "06 lb: cả web1 và web2 đều sống"          ex lb sh -c 'curl -s -m2 10.20.0.11 >/dev/null && curl -s -m2 10.20.0.12 >/dev/null && echo "web1, web2 OK"'
+  echo
+  if [ "$FAILED" = 0 ]; then echo "${c_ok}Mọi chặng đều thông.${c_0}"; else echo "${c_err}Có chặng hỏng.${c_0} Chặng hỏng ĐẦU TIÊN thường là nơi bắt đầu điều tra."; fi
+}
+
+brk() {
+  local n="${1:-}"
+  local f="$ROOT/lab/scenarios/case-$n.sh"
+  [ -f "$f" ] || { echo "Chọn một sự cố từ 1 đến 6: ./netlab break 3"; exit 1; }
+  reset_quiet
+  # shellcheck source=/dev/null
+  source "$f"
+  echo
+  echo "${c_b}Sự cố #$n đã được gây ra.${c_0}"
+  echo "Triệu chứng người dùng báo: ${c_b}${SYMPTOM}${c_0}"
+  echo "Mở shell: ./netlab sh client   ·   Đọc gợi ý: lessons/07-pha-va-sua/README.md"
+  echo "${c_dim}(đừng mở lab/scenarios/ - đó là đáp án)${c_0}"
+}
+
+reset_quiet() {
+  dc up -d --force-recreate --no-build >/dev/null 2>&1
+  sleep 2
+}
+
+list_actions() { # list_actions <thư-mục>
+  for f in "$1"/*.sh; do
+    [ -f "$f" ] || continue
+    printf "  %-18s %s\n" "$(basename "$f" .sh)" "$(sed -n '1s/^# //p' "$f")"
+  done
+}
+
+run_action() { # run_action <thư-mục> <việc> [tham số...]
+  local d="$1" a="${2:-}"; shift 2 || true
+  if [ -z "$a" ] || [ ! -f "$d/$a.sh" ]; then echo "Các việc có sẵn:"; list_actions "$d"; [ -z "$a" ]; return; fi
+  # shellcheck source=/dev/null
+  source "$d/$a.sh" "$@"
+}
+
+scene() {
+  local name="${1:-}"; shift || true
+  local d="$ROOT/lab/scenes/$name"
+  if [ -z "$name" ] || [ ! -d "$d" ]; then
+    echo "Cảnh có sẵn: $(ls "$ROOT/lab/scenes" | tr '\n' ' ')"; echo "Dùng: ./netlab scene bgp up"; exit 1
+  fi
+  cd "$d"
+  dc() { docker compose "$@"; }
+  ex() { docker compose exec -T "$@"; }
+  local sub="${1:-help}"; shift || true
+  case "$sub" in
+    up)      dc up -d && echo "Cảnh '$name' đã chạy. Máy: $(dc config --services | tr '\n' ' ')" && echo "Xong bài thì tắt: ./netlab scene $name down" ;;
+    down)    dc down ;;
+    sh)      dc exec "${1:-client}" bash ;;
+    logs)    dc logs -f --tail 20 "${1:?Cho biết máy}" ;;
+    reset)   dc up -d --force-recreate >/dev/null 2>&1 && echo "Đã dựng lại cảnh '$name'." ;;
+    do)      run_action "$d/actions" "$@" ;;
+    *)       echo "Dùng: ./netlab scene $name up|down|sh [máy]|logs <máy>|do <việc>|reset"; echo "Việc có sẵn:"; list_actions "$d/actions" ;;
+  esac
+}
+
+cmd="${1:-help}"; shift || true
+case "$cmd" in
+  up)       dc up -d && sleep 2 && echo && check ;;
+  down)     dc down ;;
+  sh|shell) dc exec "${1:-client}" bash ;;
+  map)      map ;;
+  check)    check ;;
+  logs)     dc logs -f --tail 20 "${1:?Cho biết máy: ./netlab logs lb}" ;;
+  stop)     dc stop "${1:?Cho biết máy: ./netlab stop web2}" ;;
+  start)    dc start "${1:?Cho biết máy: ./netlab start web2}" ;;
+  restart)  dc restart "${1:?Cho biết máy: ./netlab restart web1}" ;;
+  do)       run_action "$ROOT/lab/actions" "$@" ;;
+  scene)    scene "$@" ;;
+  break)    brk "${1:-}" ;;
+  reset)    echo "Đưa lab về trạng thái sạch..."; reset_quiet; check ;;
+  docs)     cd "$ROOT"; echo "Mở http://localhost:8000  (Ctrl+C để tắt)"; python3 -m http.server 8000 ;;
+  figures)  exec "$ROOT/scripts/render-figures.sh" "$@" ;;
+  help|-h|--help) usage ;;
+  *)        usage; exit 1 ;;
+esac

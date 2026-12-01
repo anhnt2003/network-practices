@@ -1,0 +1,9 @@
+; Vùng "shop.lab." do chủ shop quản lý: đây mới là nơi có IP thật.
+; SOA cuối cùng (120) là negative TTL: câu trả lời "không có" được cache tối đa 120 giây.
+$TTL 60
+shop.lab.               120 IN SOA  ns1.shop.lab. hostmaster.shop.lab. 2026113001 3600 600 86400 120
+shop.lab.               IN NS   ns1.shop.lab.
+ns1.shop.lab.           IN A    10.50.0.4
+shop.lab.               IN A    10.50.0.80
+; endpoint mà mọi service khác gọi tới (vai trò giống dynamodb.us-east-1.amazonaws.com)
+api.shop.lab.           IN A    10.50.0.80

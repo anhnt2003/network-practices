@@ -1,0 +1,629 @@
+{
+ "_": "Người đọc: dev đã học bài 03-04 (bắt tay TCP, gửi lại khi mất gói, NAT: lb thấy client là 203.0.113.10). Chưa biết: MTU, MSS, DF, PMTUD, MSS clamping. Cột: client (x 65), router (chân lan = vạch l4 dọc ở x 270), lb (x 650). Hàng đầu: ống hẹp mtu 1400 (l4) giữa client và router, ống rộng mtu 1500 giữa router và lb. Ba dải: PMTUD chạy, blackhole, MSS clamp; gói to dừng ở vạch với dấu X, gói nhỏ đi xuyên qua. Lược gửi lại vẽ đúng thời gian thật từ tcpdump (25.469, 25.680, 26.088, 26.920, 28.585 => +0, 0.21, 0.62, 1.45, 3.12 s), 125 đơn vị/giây.",
+ "strategy": "mechanism",
+ "source": "../README.md",
+ "caption": "Gói 1500 byte của lb bị vứt ở chân lan mtu 1400 của router: nếu ICMP 'fragmentation needed' về được, lb nhớ mtu 1400 và gửi gói nhỏ (file 300 KB tải xong); nếu firewall chặn ICMP, lb cứ gửi lại cùng gói to sau 0,2, 0,4, 0,8, 1,7 s và curl nhận 0 byte; MSS clamping sửa SYN từ mss 1460 thành 1360 nên gói chưa bao giờ quá to.",
+ "elements": [
+  {
+   "t": "text",
+   "x": 0,
+   "y": 0,
+   "text": "Một chân của router chỉ cho gói ≤ 1400 byte, lb vẫn gửi gói 1500 byte",
+   "size": 17
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 30,
+   "text": "MTU: gói IP lớn nhất một đoạn đường cho đi qua. MSS: phần dữ liệu TCP lớn nhất trong một gói\n= MTU − 20 (IP) − 20 (TCP), nên 1500 → 1460. Mỗi bên báo MSS của mình trong gói SYN,\nvà bên kia không bao giờ gửi đoạn dữ liệu lớn hơn số đó. Cờ DF (cấm cắt nhỏ) có trên mọi\ngói TCP: gói to quá thì router vứt và gửi ICMP về người gửi.",
+   "size": 15
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     270,
+     202
+    ],
+    [
+     270,
+     772
+    ]
+   ],
+   "color": "l4",
+   "weight": 3,
+   "rough": 0
+  },
+  {
+   "t": "box",
+   "id": "cl",
+   "x": 0,
+   "y": 138,
+   "w": 130,
+   "h": 56,
+   "text": "client\neth0 mtu 1500",
+   "size": 16
+  },
+  {
+   "t": "box",
+   "id": "rt",
+   "x": 270,
+   "y": 138,
+   "w": 160,
+   "h": 56,
+   "text": "router",
+   "size": 16
+  },
+  {
+   "t": "box",
+   "id": "lb",
+   "x": 590,
+   "y": 138,
+   "w": 130,
+   "h": 56,
+   "text": "lb\n203.0.113.80",
+   "size": 16
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     130,
+     160
+    ],
+    [
+     270,
+     160
+    ]
+   ],
+   "color": "l4",
+   "weight": 2,
+   "rough": 0
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     130,
+     172
+    ],
+    [
+     270,
+     172
+    ]
+   ],
+   "color": "l4",
+   "weight": 2,
+   "rough": 0
+  },
+  {
+   "t": "text",
+   "x": 200,
+   "y": 134,
+   "text": "chân lan · mtu 1400",
+   "size": 15,
+   "color": "l4",
+   "align": "center"
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     430,
+     148
+    ],
+    [
+     590,
+     148
+    ]
+   ],
+   "color": "muted",
+   "weight": 1,
+   "rough": 0
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     430,
+     184
+    ],
+    [
+     590,
+     184
+    ]
+   ],
+   "color": "muted",
+   "weight": 1,
+   "rough": 0
+  },
+  {
+   "t": "text",
+   "x": 510,
+   "y": 156,
+   "text": "mtu 1500",
+   "size": 15,
+   "color": "muted",
+   "align": "center"
+  },
+  {
+   "t": "box",
+   "x": 0,
+   "y": 212,
+   "w": 720,
+   "h": 30,
+   "sharp": true,
+   "color": "muted",
+   "fill": "soft",
+   "weight": 1,
+   "size": 15,
+   "align": "left",
+   "text": "① ICMP về được tới lb: Path MTU Discovery (PMTUD) chạy"
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     650,
+     278
+    ],
+    [
+     276,
+     278
+    ]
+   ]
+  },
+  {
+   "t": "text",
+   "x": 470,
+   "y": 254,
+   "text": "gói 1500 byte, cờ DF",
+   "size": 15,
+   "align": "center"
+  },
+  {
+   "t": "cross",
+   "x": 260,
+   "y": 268,
+   "size": 20
+  },
+  {
+   "t": "text",
+   "x": 252,
+   "y": 268,
+   "text": "1500 > 1400: vứt",
+   "size": 15,
+   "color": "err",
+   "align": "right"
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     284,
+     320
+    ],
+    [
+     650,
+     320
+    ]
+   ],
+   "dashed": true
+  },
+  {
+   "t": "text",
+   "x": 470,
+   "y": 296,
+   "text": "ICMP fragmentation needed: mtu 1400",
+   "size": 15,
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 718,
+   "y": 334,
+   "text": "lb nhớ: mtu 1400 (cache expires 599sec)",
+   "size": 15,
+   "align": "right"
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     650,
+     390
+    ],
+    [
+     70,
+     390
+    ]
+   ],
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 470,
+   "y": 366,
+   "text": "gói ≤ 1400 byte",
+   "size": 15,
+   "color": "node",
+   "align": "center"
+  },
+  {
+   "t": "check",
+   "x": 8,
+   "y": 338,
+   "size": 18
+  },
+  {
+   "t": "text",
+   "x": 34,
+   "y": 338,
+   "text": "big.bin: 200 300000 byte",
+   "size": 15,
+   "color": "node"
+  },
+  {
+   "t": "box",
+   "x": 0,
+   "y": 416,
+   "w": 720,
+   "h": 30,
+   "sharp": true,
+   "color": "muted",
+   "fill": "soft",
+   "weight": 1,
+   "size": 15,
+   "align": "left",
+   "text": "② firewall của router chặn ICMP: blackhole"
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     650,
+     480
+    ],
+    [
+     276,
+     480
+    ]
+   ]
+  },
+  {
+   "t": "text",
+   "x": 470,
+   "y": 456,
+   "text": "gói 1500 byte, cờ DF",
+   "size": 15,
+   "align": "center"
+  },
+  {
+   "t": "cross",
+   "x": 260,
+   "y": 470,
+   "size": 20
+  },
+  {
+   "t": "text",
+   "x": 252,
+   "y": 470,
+   "text": "1500 > 1400: vứt",
+   "size": 15,
+   "color": "err",
+   "align": "right"
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     284,
+     512
+    ],
+    [
+     354,
+     512
+    ]
+   ],
+   "dashed": true,
+   "color": "err"
+  },
+  {
+   "t": "cross",
+   "x": 356,
+   "y": 502,
+   "size": 20
+  },
+  {
+   "t": "text",
+   "x": 386,
+   "y": 502,
+   "text": "ICMP bị iptables của router chặn: 17 gói",
+   "size": 15,
+   "color": "err"
+  },
+  {
+   "t": "text",
+   "x": 290,
+   "y": 534,
+   "text": "lb không biết vì sao mất, cứ gửi lại đúng gói 1500 byte đó,\nmỗi lần chờ gấp đôi lần trước:",
+   "size": 15
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     296,
+     606
+    ],
+    [
+     700,
+     606
+    ]
+   ],
+   "color": "muted",
+   "weight": 1,
+   "rough": 0
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     300,
+     584
+    ],
+    [
+     300,
+     606
+    ]
+   ],
+   "weight": 3,
+   "rough": 0
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     326,
+     584
+    ],
+    [
+     326,
+     606
+    ]
+   ],
+   "weight": 3,
+   "rough": 0
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     377,
+     584
+    ],
+    [
+     377,
+     606
+    ]
+   ],
+   "weight": 3,
+   "rough": 0
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     481,
+     584
+    ],
+    [
+     481,
+     606
+    ]
+   ],
+   "weight": 3,
+   "rough": 0
+  },
+  {
+   "t": "line",
+   "points": [
+    [
+     689,
+     584
+    ],
+    [
+     689,
+     606
+    ]
+   ],
+   "weight": 3,
+   "rough": 0
+  },
+  {
+   "t": "text",
+   "x": 313,
+   "y": 612,
+   "text": "0,2",
+   "size": 15,
+   "color": "muted",
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 351,
+   "y": 612,
+   "text": "0,4",
+   "size": 15,
+   "color": "muted",
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 429,
+   "y": 612,
+   "text": "0,8",
+   "size": 15,
+   "color": "muted",
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 585,
+   "y": 612,
+   "text": "1,7 s",
+   "size": 15,
+   "color": "muted",
+   "align": "center"
+  },
+  {
+   "t": "cross",
+   "x": 8,
+   "y": 520,
+   "size": 18
+  },
+  {
+   "t": "text",
+   "x": 34,
+   "y": 520,
+   "text": "big.bin: 000 · 0 byte",
+   "size": 15,
+   "color": "err"
+  },
+  {
+   "t": "text",
+   "x": 34,
+   "y": 542,
+   "text": "curl bỏ cuộc sau 8 s",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "text",
+   "x": 34,
+   "y": 572,
+   "text": "trang nhỏ 133 byte: vẫn 200",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 34,
+   "y": 594,
+   "text": "(gói nhỏ lọt qua)",
+   "size": 15,
+   "color": "muted"
+  },
+  {
+   "t": "box",
+   "x": 0,
+   "y": 646,
+   "w": 720,
+   "h": 30,
+   "sharp": true,
+   "color": "muted",
+   "fill": "soft",
+   "weight": 1,
+   "size": 15,
+   "align": "left",
+   "text": "③ MSS clamping: router sửa MSS trong SYN (ICMP vẫn bị chặn)"
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     70,
+     712
+    ],
+    [
+     262,
+     712
+    ]
+   ]
+  },
+  {
+   "t": "text",
+   "x": 166,
+   "y": 688,
+   "text": "SYN mss 1460",
+   "size": 15,
+   "align": "center"
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     278,
+     712
+    ],
+    [
+     650,
+     712
+    ]
+   ],
+   "color": "l4"
+  },
+  {
+   "t": "text",
+   "x": 470,
+   "y": 688,
+   "text": "SYN mss 1360 (1400 − 40)",
+   "size": 15,
+   "color": "l4",
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 262,
+   "y": 724,
+   "text": "router sửa MSS",
+   "size": 15,
+   "color": "l4",
+   "align": "right"
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     650,
+     764
+    ],
+    [
+     70,
+     764
+    ]
+   ],
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 470,
+   "y": 740,
+   "text": "gói ≤ 1400 byte (1360 + 40)",
+   "size": 15,
+   "color": "node",
+   "align": "center"
+  },
+  {
+   "t": "check",
+   "x": 8,
+   "y": 778,
+   "size": 18
+  },
+  {
+   "t": "text",
+   "x": 34,
+   "y": 780,
+   "text": "big.bin: 200 300000 byte, dù ICMP vẫn bị chặn",
+   "size": 15,
+   "color": "node"
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 820,
+   "text": "Đừng chặn ICMP type 3 (Destination Unreachable): đó là đường duy nhất để router báo “gói to quá”.",
+   "size": 15,
+   "color": "muted"
+  }
+ ]
+}

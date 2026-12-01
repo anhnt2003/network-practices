@@ -1,0 +1,40 @@
+{
+  "_": "Người đọc: dev dùng HTTP hằng ngày, đã học bài 00-05 (IP:port, NAT, TLS), network còn mơ hồ. Hình dạng: hai đoạn ngoặc tách rời gặp nhau ở lb = hai kết nối TCP; mỗi đầu kết nối ghi tên máy, nên thấy lb có hai IP (.80 phía bạn, .2 phía web1). Hai dòng log thật bên dưới có ngoặc chỉ từng trường. hot = đường đi của một request; l4 = IP của người dùng (203.0.113.10) và X-Forwarded-For, cùng màu ở mọi chỗ nó xuất hiện.",
+  "strategy": "mechanism",
+  "source": "../README.md",
+  "caption": "Một request qua lb là hai kết nối TCP riêng: kết nối 1 (TLS) 203.0.113.10 → 203.0.113.80:443 kết thúc ở lb, kết nối 2 (HTTP thường) 10.20.0.2 → 10.20.0.11:80; web1 thấy remote_addr = 10.20.0.2 và chỉ biết người dùng thật qua header X-Forwarded-For: 203.0.113.10.",
+  "elements": [
+    {"t":"text","x":0,"y":-22,"text":"lb (reverse proxy) không chuyển tiếp gói tin như router: nó kết thúc kết nối\ncủa bạn, đọc request, rồi tự mở một kết nối mới tới web1.\nlb cắm vào hai mạng nên có hai IP: 203.0.113.80 phía bạn, 10.20.0.2 phía web1.","size":15},
+
+    {"t":"span","x1":100,"x2":323,"y":88,"side":"above","text":"kết nối TCP 1","color":"hot","size":17},
+    {"t":"span","x1":427,"x2":616,"y":88,"side":"above","text":"kết nối TCP 2","color":"hot","size":17},
+
+    {"t":"text","x":211,"y":102,"text":"203.0.113.10:44288 (bạn)","mono":true,"size":14,"align":"center","color":"l4"},
+    {"t":"text","x":211,"y":121,"text":"→ 203.0.113.80:443 (lb)","mono":true,"size":14,"align":"center"},
+    {"t":"text","x":521,"y":102,"text":"10.20.0.2:49832 (lb)\n→ 10.20.0.11:80 (web1)","mono":true,"size":14,"align":"center"},
+
+    {"t":"window","id":"client","x":0,"y":126,"w":100,"h":76,"text":"client\n(bạn)","size":16},
+    {"t":"box","id":"lb","x":323,"y":114,"w":104,"h":100,"text":"lb (nginx)\ngiải mã TLS","size":16,"fill":"soft"},
+    {"t":"box","id":"web1","x":616,"y":126,"w":104,"h":76,"text":"web1\n10.20.0.11","size":16},
+
+    {"t":"arrow","id":"c1","from":"client","to":"lb","color":"hot","weight":3,"text":"TLS (mã hoá)","size":15},
+    {"t":"arrow","id":"c2","from":"lb","to":"web1","color":"hot","weight":3,"text":"HTTP thường\n(không mã hoá)","size":15},
+
+    {"t":"text","x":0,"y":212,"text":"IP sau NAT (bài 04):","size":15,"color":"muted"},
+    {"t":"text","x":0,"y":232,"text":"203.0.113.10","size":15,"color":"l4"},
+
+    {"t":"text","x":521,"y":214,"text":"lb thêm header","size":15,"align":"center"},
+    {"t":"text","x":521,"y":234,"text":"X-Forwarded-For:\n203.0.113.10","mono":true,"size":14,"align":"center","color":"l4"},
+
+    {"t":"code","id":"lblog","x":12,"y":296,"title":"log lb","size":14,"text":"203.0.113.10:44288 \"GET / HTTP/1.1\" 200 -> 10.20.0.11:80"},
+    {"t":"span","x1":28,"x2":129,"y":378,"text":"remote_addr = bạn\n(ai đang nối tới lb)","color":"l4","size":15},
+    {"t":"span","x1":364,"x2":498,"y":378,"text":"lb gửi tiếp tới web1","color":"muted","size":15},
+
+    {"t":"code","id":"webl","x":206,"y":440,"title":"log web1","size":14,"text":"10.20.0.2:49832 \"GET / HTTP/1.1\" 200 xff=203.0.113.10"},
+    {"t":"span","x1":222,"x2":298,"y":522,"text":"remote_addr = lb\n(ai đang nối tới web1)","color":"ink","size":15},
+    {"t":"span","x1":533,"x2":667,"y":522,"text":"X-Forwarded-For\n= bạn (IP sau NAT)","color":"l4","size":15},
+
+    {"t":"arrow","from":"lb","to":"lblog","fromSide":"bottom","toSide":"top","toAt":0.671,"dashed":true,"color":"muted","weight":1},
+    {"t":"arrow","from":"web1","to":"webl","fromSide":"bottom","toSide":"top","toAt":0.899,"dashed":true,"color":"muted","weight":1}
+  ]
+}

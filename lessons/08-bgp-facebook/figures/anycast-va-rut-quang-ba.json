@@ -1,0 +1,549 @@
+{
+ "_": "Ba trạng thái của cảnh bgp, cùng một topology, xếp dọc. Trái sang phải là chiều nhân quả: dc → backbone → edge → quảng bá → bảng của isp. l4 = quảng bá, err = hỏng (bb bị cắt, mất đường), node = vẫn ổn. Dòng bị rút là dòng dashed muted rỗng. Sinh bằng script, cùng toạ độ cho cả ba hàng.",
+ "strategy": "incident",
+ "source": "../README.md",
+ "caption": "Cùng một prefix 198.51.100.0/24 được hai edge quảng bá cho isp; rút một edge thì isp vẫn còn đường qua edge kia (anycast cứu), rút cả hai thì bảng định tuyến của isp không còn dòng nào cho shop, dù dc vẫn chạy.",
+ "elements": [
+  {
+   "t": "arrow",
+   "points": [
+    [
+     6,
+     14
+    ],
+    [
+     60,
+     14
+    ]
+   ],
+   "color": "l4"
+  },
+  {
+   "t": "text",
+   "x": 70,
+   "y": 4,
+   "size": 15,
+   "text": "quảng bá (BGP): edge báo cho isp “đi qua tôi sẽ tới được 198.51.100.0/24”"
+  },
+  {
+   "t": "text",
+   "x": 70,
+   "y": 26,
+   "size": 15,
+   "color": "muted",
+   "text": "isp (AS 64500) ghi mỗi lời quảng bá thành một dòng route · gói tin đi chiều ngược lại"
+  },
+  {
+   "t": "badge",
+   "x": 6,
+   "y": 62,
+   "n": 1,
+   "color": "ink"
+  },
+  {
+   "t": "text",
+   "x": 42,
+   "y": 66,
+   "text": "Bình thường · anycast: hai edge cùng một IP 198.51.100.53, cùng quảng bá",
+   "size": 16
+  },
+  {
+   "t": "box",
+   "id": "s1dc",
+   "x": 0,
+   "y": 108,
+   "w": 88,
+   "h": 126,
+   "text": "dc\n(web)\n192.0.2.80",
+   "size": 15
+  },
+  {
+   "t": "box",
+   "id": "s1e1",
+   "x": 176,
+   "y": 108,
+   "w": 128,
+   "h": 54,
+   "text": "edge1 · DNS\n198.51.100.53",
+   "size": 15
+  },
+  {
+   "t": "box",
+   "id": "s1e2",
+   "x": 176,
+   "y": 180,
+   "w": 128,
+   "h": 54,
+   "text": "edge2 · DNS\n198.51.100.53",
+   "size": 15
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     88,
+     135.0
+    ],
+    [
+     176,
+     135.0
+    ]
+   ],
+   "head": "none",
+   "text": "bb1",
+   "labelAt": 0.3,
+   "labelDy": -14,
+   "size": 15
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     88,
+     207.0
+    ],
+    [
+     176,
+     207.0
+    ]
+   ],
+   "head": "none",
+   "text": "bb2",
+   "labelAt": 0.3,
+   "labelDy": -14,
+   "size": 15
+  },
+  {
+   "t": "table",
+   "id": "s1tb",
+   "x": 416,
+   "y": 138,
+   "cols": [
+    134,
+    170
+   ],
+   "rh": 32,
+   "size": 15,
+   "rows": [
+    [
+     "198.51.100.0/24",
+     "qua edge1 · 10.255.1.2"
+    ],
+    [
+     "198.51.100.0/24",
+     "qua edge2 · 10.255.2.2"
+    ],
+    [
+     "10.30.1.0/24",
+     "mạng của client"
+    ]
+   ],
+   "marks": {
+    "2": {
+     "textColor": "muted"
+    }
+   },
+   "title": "bảng định tuyến của isp (AS 64500)"
+  },
+  {
+   "t": "arrow",
+   "from": "s1e1",
+   "to": "s1tb.0",
+   "fromSide": "right",
+   "toSide": "left",
+   "color": "l4",
+   "text": "quảng bá",
+   "labelDy": -24,
+   "size": 15
+  },
+  {
+   "t": "arrow",
+   "from": "s1e2",
+   "to": "s1tb.1",
+   "fromSide": "right",
+   "toSide": "left",
+   "color": "l4",
+   "text": "quảng bá",
+   "labelDy": 24,
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 416,
+   "y": 242,
+   "size": 15,
+   "text": "một prefix, hai dòng: isp dùng cả hai"
+  },
+  {
+   "t": "text",
+   "x": 416,
+   "y": 262,
+   "size": 15,
+   "color": "muted",
+   "text": "192.0.2.0/24 của web: cũng hai dòng"
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 242,
+   "size": 15,
+   "color": "muted",
+   "text": "shop (AS 64510) = dc + edge1 + edge2\nbb = backbone, cáp nối dc với edge"
+  },
+  {
+   "t": "badge",
+   "x": 6,
+   "y": 298,
+   "n": 2,
+   "color": "ink"
+  },
+  {
+   "t": "text",
+   "x": 42,
+   "y": 302,
+   "text": "Cắt bb1: edge1 ping dc hỏng 3 lần liền → tự rút quảng bá",
+   "size": 16
+  },
+  {
+   "t": "box",
+   "id": "s2dc",
+   "x": 0,
+   "y": 344,
+   "w": 88,
+   "h": 126,
+   "text": "dc\n(web)\n192.0.2.80",
+   "size": 15
+  },
+  {
+   "t": "box",
+   "id": "s2e1",
+   "x": 176,
+   "y": 344,
+   "w": 128,
+   "h": 54,
+   "text": "edge1 · DNS\n198.51.100.53",
+   "size": 15
+  },
+  {
+   "t": "box",
+   "id": "s2e2",
+   "x": 176,
+   "y": 416,
+   "w": 128,
+   "h": 54,
+   "text": "edge2 · DNS\n198.51.100.53",
+   "size": 15
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     88,
+     371.0
+    ],
+    [
+     176,
+     371.0
+    ]
+   ],
+   "head": "none",
+   "text": "bb1",
+   "labelAt": 0.3,
+   "labelDy": -14,
+   "size": 15,
+   "color": "err",
+   "dashed": true
+  },
+  {
+   "t": "cross",
+   "x": 134.0,
+   "y": 359.0,
+   "size": 24
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     88,
+     443.0
+    ],
+    [
+     176,
+     443.0
+    ]
+   ],
+   "head": "none",
+   "text": "bb2",
+   "labelAt": 0.3,
+   "labelDy": -14,
+   "size": 15
+  },
+  {
+   "t": "table",
+   "id": "s2tb",
+   "x": 416,
+   "y": 374,
+   "cols": [
+    134,
+    170
+   ],
+   "rh": 32,
+   "size": 15,
+   "rows": [
+    [
+     "(dòng bị xoá)",
+     ""
+    ],
+    [
+     "198.51.100.0/24",
+     "qua edge2 · 10.255.2.2"
+    ],
+    [
+     "10.30.1.0/24",
+     "mạng của client"
+    ]
+   ],
+   "marks": {
+    "0": {
+     "dashed": true,
+     "color": "muted",
+     "textColor": "muted"
+    },
+    "2": {
+     "textColor": "muted"
+    }
+   },
+   "title": "bảng định tuyến của isp (AS 64500)"
+  },
+  {
+   "t": "arrow",
+   "from": "s2e1",
+   "to": "s2tb.0",
+   "fromSide": "right",
+   "toSide": "left",
+   "color": "muted",
+   "dashed": true,
+   "head": "none",
+   "text": "đã rút",
+   "labelColor": "err",
+   "labelDy": -24,
+   "size": 15
+  },
+  {
+   "t": "arrow",
+   "from": "s2e2",
+   "to": "s2tb.1",
+   "fromSide": "right",
+   "toSide": "left",
+   "color": "l4",
+   "text": "quảng bá",
+   "labelDy": 24,
+   "size": 15
+  },
+  {
+   "t": "check",
+   "x": 416,
+   "y": 478
+  },
+  {
+   "t": "text",
+   "x": 450,
+   "y": 478,
+   "size": 15,
+   "color": "node",
+   "text": "isp vẫn còn đường qua edge2:\nngười dùng không thấy gì"
+  },
+  {
+   "t": "badge",
+   "x": 6,
+   "y": 534,
+   "n": 3,
+   "color": "ink"
+  },
+  {
+   "t": "text",
+   "x": 42,
+   "y": 538,
+   "text": "Cắt cả bb1 và bb2: cả hai edge cùng rút",
+   "size": 16
+  },
+  {
+   "t": "box",
+   "id": "s3dc",
+   "x": 0,
+   "y": 580,
+   "w": 88,
+   "h": 126,
+   "text": "dc\n(web)\n192.0.2.80",
+   "size": 15
+  },
+  {
+   "t": "box",
+   "id": "s3e1",
+   "x": 176,
+   "y": 580,
+   "w": 128,
+   "h": 54,
+   "text": "edge1 · DNS\n198.51.100.53",
+   "size": 15
+  },
+  {
+   "t": "box",
+   "id": "s3e2",
+   "x": 176,
+   "y": 652,
+   "w": 128,
+   "h": 54,
+   "text": "edge2 · DNS\n198.51.100.53",
+   "size": 15
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     88,
+     607.0
+    ],
+    [
+     176,
+     607.0
+    ]
+   ],
+   "head": "none",
+   "text": "bb1",
+   "labelAt": 0.3,
+   "labelDy": -14,
+   "size": 15,
+   "color": "err",
+   "dashed": true
+  },
+  {
+   "t": "cross",
+   "x": 134.0,
+   "y": 595.0,
+   "size": 24
+  },
+  {
+   "t": "arrow",
+   "points": [
+    [
+     88,
+     679.0
+    ],
+    [
+     176,
+     679.0
+    ]
+   ],
+   "head": "none",
+   "text": "bb2",
+   "labelAt": 0.3,
+   "labelDy": -14,
+   "size": 15,
+   "color": "err",
+   "dashed": true
+  },
+  {
+   "t": "cross",
+   "x": 134.0,
+   "y": 667.0,
+   "size": 24
+  },
+  {
+   "t": "table",
+   "id": "s3tb",
+   "x": 416,
+   "y": 610,
+   "cols": [
+    134,
+    170
+   ],
+   "rh": 32,
+   "size": 15,
+   "rows": [
+    [
+     "(dòng bị xoá)",
+     ""
+    ],
+    [
+     "(dòng bị xoá)",
+     ""
+    ],
+    [
+     "10.30.1.0/24",
+     "mạng của client"
+    ]
+   ],
+   "marks": {
+    "0": {
+     "dashed": true,
+     "color": "muted",
+     "textColor": "muted"
+    },
+    "1": {
+     "dashed": true,
+     "color": "muted",
+     "textColor": "muted"
+    },
+    "2": {
+     "textColor": "muted"
+    }
+   },
+   "title": "bảng định tuyến của isp (AS 64500)"
+  },
+  {
+   "t": "arrow",
+   "from": "s3e1",
+   "to": "s3tb.0",
+   "fromSide": "right",
+   "toSide": "left",
+   "color": "muted",
+   "dashed": true,
+   "head": "none",
+   "text": "đã rút",
+   "labelColor": "err",
+   "labelDy": -24,
+   "size": 15
+  },
+  {
+   "t": "arrow",
+   "from": "s3e2",
+   "to": "s3tb.1",
+   "fromSide": "right",
+   "toSide": "left",
+   "color": "muted",
+   "dashed": true,
+   "head": "none",
+   "text": "đã rút",
+   "labelColor": "err",
+   "labelDy": 24,
+   "size": 15
+  },
+  {
+   "t": "cross",
+   "x": 416,
+   "y": 714
+  },
+  {
+   "t": "text",
+   "x": 450,
+   "y": 714,
+   "size": 15,
+   "color": "err",
+   "text": "không còn dòng nào cho shop,\nisp không có default → hết đường"
+  },
+  {
+   "t": "check",
+   "x": 0,
+   "y": 712
+  },
+  {
+   "t": "text",
+   "x": 34,
+   "y": 714,
+   "size": 15,
+   "color": "node",
+   "text": "dc và DNS vẫn chạy"
+  }
+ ]
+}

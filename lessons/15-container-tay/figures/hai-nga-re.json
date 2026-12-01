@@ -1,0 +1,202 @@
+{
+ "_": "Người đọc: dev đã làm bước 1-4 bài 15, đã học NAT/conntrack bài 04. Đường đi của MỘT gói publish trong kernel host, trái sang phải rồi vòng xuống: các trạm là chuỗi iptables, đường hot là đường gói thật đi. Ngã rẽ (diamond) là quyết định định tuyến; nhánh INPUT (err, nét đứt) là chỗ ufw đặt luật, gói không đi qua. Dưới mỗi trạm đầu ghi 'đích lúc này' (mono) để thấy DNAT đổi đích TRƯỚC ngã rẽ. Số liệu đếm thật từ iptables -v trong bài.",
+ "strategy": "mechanism",
+ "source": "../README.md",
+ "caption": "Gói tới 10.60.0.10:8080 qua raw PREROUTING (đích còn là 10.60.0.10:8080), rồi nat PREROUTING đổi đích thành 172.18.0.2:80, nên tới ngã rẽ định tuyến nó rẽ sang FORWARD, POSTROUTING, br0 tới ctr1; nhánh INPUT nơi ufw đặt luật DROP dpt:8080 đếm 0 gói.",
+ "elements": [
+  {
+   "t": "box",
+   "id": "in",
+   "x": 0,
+   "y": 168,
+   "w": 128,
+   "h": 72,
+   "text": "gói vào eth0",
+   "size": 15
+  },
+  {
+   "t": "box",
+   "id": "raw",
+   "x": 164,
+   "y": 168,
+   "w": 118,
+   "h": 72,
+   "text": "raw\nPREROUTING",
+   "size": 15
+  },
+  {
+   "t": "box",
+   "id": "nat",
+   "x": 318,
+   "y": 168,
+   "w": 136,
+   "h": 72,
+   "text": "nat PREROUTING\nDNAT",
+   "size": 15,
+   "color": "hot",
+   "textColor": "ink"
+  },
+  {
+   "t": "diamond",
+   "id": "rt",
+   "x": 500,
+   "y": 140,
+   "w": 164,
+   "h": 128,
+   "text": "đích là\nmáy này?",
+   "size": 15
+  },
+  {
+   "t": "text",
+   "x": 64,
+   "y": 250,
+   "text": "đích:\n10.60.0.10:8080",
+   "mono": true,
+   "size": 13,
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 223,
+   "y": 250,
+   "text": "đích vẫn là\n10.60.0.10:8080",
+   "mono": true,
+   "size": 13,
+   "align": "center"
+  },
+  {
+   "t": "text",
+   "x": 386,
+   "y": 250,
+   "text": "đích thành\n172.18.0.2:80",
+   "mono": true,
+   "size": 13,
+   "align": "center",
+   "color": "l4"
+  },
+  {
+   "t": "box",
+   "id": "input",
+   "x": 484,
+   "y": 0,
+   "w": 196,
+   "h": 72,
+   "text": "filter INPUT\n(ufw đặt luật ở đây)",
+   "size": 15,
+   "color": "err",
+   "dashed": true,
+   "textColor": "ink"
+  },
+  {
+   "t": "text",
+   "x": 470,
+   "y": 16,
+   "text": "DROP dpt:8080\n= 0 gói",
+   "mono": true,
+   "size": 13,
+   "color": "err",
+   "align": "right"
+  },
+  {
+   "t": "box",
+   "id": "fwd",
+   "x": 484,
+   "y": 340,
+   "w": 196,
+   "h": 72,
+   "text": "filter FORWARD\nDOCKER-USER, DOCKER",
+   "size": 15
+  },
+  {
+   "t": "box",
+   "id": "post",
+   "x": 272,
+   "y": 340,
+   "w": 160,
+   "h": 72,
+   "text": "nat POSTROUTING",
+   "size": 15
+  },
+  {
+   "t": "box",
+   "id": "ctr",
+   "x": 40,
+   "y": 340,
+   "w": 180,
+   "h": 72,
+   "text": "br0 → ctr1\n172.18.0.2:80",
+   "size": 15,
+   "color": "l4",
+   "fill": "l4"
+  },
+  {
+   "t": "text",
+   "x": 582,
+   "y": 422,
+   "text": "--dport 8080 → 0 gói\n--ctorigdstport 8080 → khớp",
+   "mono": true,
+   "size": 13,
+   "align": "center"
+  },
+  {
+   "t": "arrow",
+   "from": "in",
+   "to": "raw",
+   "color": "hot",
+   "weight": 3
+  },
+  {
+   "t": "arrow",
+   "from": "raw",
+   "to": "nat",
+   "color": "hot",
+   "weight": 3
+  },
+  {
+   "t": "arrow",
+   "from": "nat",
+   "to": "rt",
+   "color": "hot",
+   "weight": 3
+  },
+  {
+   "t": "arrow",
+   "from": "rt",
+   "to": "input",
+   "fromSide": "top",
+   "toSide": "bottom",
+   "dashed": true,
+   "color": "muted",
+   "weight": 1,
+   "text": "có",
+   "size": 15,
+   "labelAt": 0.5
+  },
+  {
+   "t": "arrow",
+   "from": "rt",
+   "to": "fwd",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "color": "hot",
+   "weight": 3,
+   "text": "không",
+   "size": 15,
+   "labelAt": 0.5
+  },
+  {
+   "t": "arrow",
+   "from": "fwd",
+   "to": "post",
+   "color": "hot",
+   "weight": 3
+  },
+  {
+   "t": "arrow",
+   "from": "post",
+   "to": "ctr",
+   "color": "hot",
+   "weight": 3
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+; Vùng gốc "." của Internet thu nhỏ. Máy chủ root chỉ biết một điều:
+; ai giữ từng TLD (ở đây chỉ có .lab). Nó KHÔNG biết shop.lab là IP nào.
+$TTL 86400
+.                       IN SOA  ns1.root-servers.lab. hostmaster.root-servers.lab. 1 1800 900 604800 86400
+.                       IN NS   ns1.root-servers.lab.
+ns1.root-servers.lab.   IN A    10.50.0.2
+; delegation: vùng lab. do máy chủ của "nhà quản lý .lab" giữ
+lab.                    IN NS   ns1.nic.lab.
+ns1.nic.lab.            IN A    10.50.0.3      ; glue: IP của chính máy chủ được uỷ quyền

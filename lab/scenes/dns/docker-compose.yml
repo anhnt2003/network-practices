@@ -1,0 +1,33 @@
+# Cảnh "DNS đầy đủ": một Internet thu nhỏ có root, TLD .lab và máy chủ của shop.lab,
+# cộng một resolver đệ quy thật (unbound). Dùng để học delegation, cache, negative cache,
+# và tái hiện cơ chế sự cố AWS us-east-1 (10/2025): bản ghi DNS của một endpoint bị rỗng.
+#
+#   client ──► resolver (unbound) ──► root (.) ──► tld (lab.) ──► auth (shop.lab.) ; api (10.50.0.80)
+#
+# Dùng: ./netlab scene dns up | sh <máy> | do <việc> | down
+
+name: scene-dns
+
+x-node: &node
+  image: netlab/node:2
+  build: ../..                     # cùng image với lab chính (lab/Dockerfile)
+  init: true
+  cap_add: [NET_ADMIN, NET_RAW]
+  volumes:
+    - ./nodes:/lab/nodes:ro
+    - ../../bin:/lab/bin:ro
+    - ./zones:/lab/zones:ro
+  environment:
+    PATH: /lab/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  restart: unless-stopped
+
+services:
+  client:   { <<: *node, hostname: client,   command: ["bash", "/lab/nodes/client.sh"],   networks: { net: { ipv4_address: 10.50.0.10 } } }
+  resolver: { <<: *node, hostname: resolver, command: ["bash", "/lab/nodes/resolver.sh"], networks: { net: { ipv4_address: 10.50.0.53 } } }
+  root:     { <<: *node, hostname: root,     command: ["bash", "/lab/nodes/nsd.sh", "root"], networks: { net: { ipv4_address: 10.50.0.2 } } }
+  tld:      { <<: *node, hostname: tld,      command: ["bash", "/lab/nodes/nsd.sh", "tld"],  networks: { net: { ipv4_address: 10.50.0.3 } } }
+  auth:     { <<: *node, hostname: auth,     command: ["bash", "/lab/nodes/nsd.sh", "auth"], networks: { net: { ipv4_address: 10.50.0.4 } } }
+  api:      { <<: *node, hostname: api,      command: ["bash", "/lab/nodes/api.sh"],      networks: { net: { ipv4_address: 10.50.0.80 } } }
+
+networks:
+  net: { ipam: { config: [{ subnet: 10.50.0.0/24, gateway: 10.50.0.254 }] } }

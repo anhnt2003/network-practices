@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Network Lab</title>
+  <meta name="description" content="Lab học network trực quan: hành trình của một request curl https://shop.lab qua sáu chặng, chạy thật bằng Docker.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify-themeable@0.9.0/dist/css/theme-simple.css">
+  <link rel="stylesheet" media="(prefers-color-scheme: dark)" href="https://cdn.jsdelivr.net/npm/docsify-themeable@0.9.0/dist/css/theme-simple-dark.css">
+  <style>
+    :root {
+      --base-font-size: 16px;
+      --content-max-width: 50em;
+      --sidebar-width: 17rem;
+      --theme-color: #c2410c;
+      --link-color: var(--theme-color);
+      --code-font-size: 0.88em;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --theme-color: #fb923c; }
+    }
+    .markdown-section picture img,
+    .markdown-section img { max-width: 100%; height: auto; display: block; margin: 1.2em auto; }
+    .markdown-section details {
+      border: 1px solid var(--table-cell-border-color, #8884);
+      border-radius: 6px;
+      padding: .5em .9em;
+      margin: .8em 0;
+    }
+    .markdown-section details > summary { cursor: pointer; font-weight: 600; }
+    .markdown-section details[open] > summary { margin-bottom: .6em; }
+    .markdown-section blockquote { font-style: normal; }
+    .markdown-section pre > code { white-space: pre; }
+  </style>
+</head>
+<body>
+  <div id="app">Đang tải bài học...</div>
+  <script>
+    window.$docsify = {
+      name: 'Network Lab',
+      repo: '',
+      homepage: 'README.md',
+      loadSidebar: '_sidebar.md',
+      relativePath: true,
+      subMaxLevel: 2,
+      auto2top: true,
+      search: { placeholder: 'Tìm trong bài học', noData: 'Không thấy kết quả', depth: 3 },
+      copyCode: { buttonText: 'Copy', successText: 'Đã copy' },
+      pagination: { previousText: 'Bài trước', nextText: 'Bài tiếp', crossChapter: true },
+      plugins: [
+        // Ảnh viết bằng HTML thô (<picture>, <img>) có đường dẫn tương đối theo file .md;
+        // docsify chỉ tự sửa ảnh viết bằng cú pháp markdown, nên plugin này sửa nốt phần HTML.
+        function (hook, vm) {
+          hook.afterEach(function (html, next) {
+            var base = (vm.route.file || '').replace(/[^/]*$/, '');
+            html = html.replace(
+              /(<(?:img|source)\b[^>]*?\s(?:src|srcset)=")(?!https?:|\/|data:|#)([^"]+)"/g,
+              function (m, pre, p) { return pre + base + p + '"'; }
+            );
+            next(html);
+          });
+        }
+      ]
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/docsify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/plugins/search.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-copy-code@2.1.1/dist/docsify-copy-code.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-pagination@2.10.1/dist/docsify-pagination.min.js"></script>
+</body>
+</html>

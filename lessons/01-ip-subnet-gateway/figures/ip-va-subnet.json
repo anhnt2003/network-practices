@@ -1,0 +1,35 @@
+{
+  "_": "Người đọc: dev dùng HTTP hằng ngày, network mơ hồ (explainer). Byte cells: IP là 4 ô, /24 phủ 3 ô đầu = khu phố. Dưới: hai đích thật, so 3 ô đầu. l4 = phần khu phố 10.10.1; node = gửi thẳng; hot = nhờ router. Không vẽ 10.10.2.5 vì đó là đáp án bẫy của phần Đoán trước.",
+  "strategy": "concept",
+  "source": "../README.md",
+  "caption": "10.10.1.10/24 tách thành 3 ô khu phố (10.10.1) và 1 ô số nhà (10); 10.10.1.1 trùng 3 ô đầu nên là hàng xóm, gửi thẳng, còn 203.0.113.80 khác khu phố nên phải nhờ router.",
+  "elements": [
+    {"t":"badge","x":6,"y":0,"n":1},
+    {"t":"text","x":42,"y":4,"text":"IP của client: 10.10.1.10/24","size":16},
+
+    {"t":"span","x1":130,"x2":388,"y":84,"side":"above","text":"khu phố 10.10.1\n(phần mạng · network)","color":"l4","textColor":"ink"},
+    {"t":"span","x1":388,"x2":474,"y":84,"side":"above","text":"số nhà 10\n(phần máy · host)","color":"muted","textColor":"ink"},
+
+    {"t":"text","x":118,"y":110,"text":"10.10.1.10","mono":true,"size":16,"align":"right"},
+    {"t":"cells","id":"me","x":130,"y":96,"cw":86,"ch":52,"labels":["10","10","1","10"],"size":20,
+     "marks":{"0":{"fill":"l4"},"1":{"fill":"l4"},"2":{"fill":"l4"}}},
+    {"t":"text","x":486,"y":106,"text":"/24","size":20,"color":"l4"},
+
+    {"t":"span","x1":130,"x2":388,"y":160,"text":"/24 = 24 bit đầu = 3 ô × 8 bit\n(mỗi ô: một số 0-255 = 8 bit)","color":"l4","textColor":"ink"},
+
+    {"t":"badge","x":6,"y":250,"n":2},
+    {"t":"text","x":42,"y":254,"text":"Gửi tới một đích: client so 3 ô đầu của đích với 10.10.1","size":16},
+
+    {"t":"text","x":118,"y":310,"text":"10.10.1.1","mono":true,"size":16,"align":"right"},
+    {"t":"cells","id":"a","x":130,"y":296,"cw":86,"ch":52,"labels":["10","10","1","1"],"size":20,
+     "marks":{"0":{"fill":"l4"},"1":{"fill":"l4"},"2":{"fill":"l4"}}},
+    {"t":"text","x":500,"y":298,"text":"khu phố 10.10.1 = của client","size":16},
+    {"t":"text","x":500,"y":322,"text":"→ hàng xóm, gửi thẳng","size":16,"color":"node"},
+
+    {"t":"text","x":118,"y":390,"text":"203.0.113.80","mono":true,"size":16,"align":"right"},
+    {"t":"cells","id":"b","x":130,"y":376,"cw":86,"ch":52,"labels":["203","0","113","80"],"size":20,
+     "marks":{"0":{"fill":"soft"},"1":{"fill":"soft"},"2":{"fill":"soft"}}},
+    {"t":"text","x":500,"y":378,"text":"khu phố 203.0.113 ≠ 10.10.1","size":16},
+    {"t":"text","x":500,"y":402,"text":"→ khu phố khác, nhờ router","size":16,"color":"hot"}
+  ]
+}
